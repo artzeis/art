@@ -16,9 +16,14 @@
 
 window.PORTFOLIO = {
   installations: {
-    cover: "images/installations/driftwood-moon-day.jpg",
+    cover: "images/installations/geometric-wood-stage-facade.jpg",
     layout: "projects",   // feature rows; group photos with "views"
     items: [
+      {
+        title: "Geometric Wood Stage Facade",
+        caption: "A stage facade of layered, inlaid wood panels in light and dark tones: a crowned triangular arch with radiating spikes, fanned wings and a stepped central pyramid, set against the forest.",
+        views: [{ src: "images/installations/geometric-wood-stage-facade.jpg" }],
+      },
       {
         title: "Bamboo Bridge",
         meta: "Envision Festival",
