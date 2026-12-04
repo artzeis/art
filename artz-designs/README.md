@@ -31,3 +31,14 @@ Edit the placeholder email, Instagram and location in the Contact section of `in
 cd artz-designs
 python3 -m http.server 8000   # open http://localhost:8000
 ```
+
+## Client proposals (3D model, estimate, rendering)
+
+1. A client sends photos of their space, a description and reference photos from **Start a Project**.
+2. Model the design in your 3D tool (SketchUp, Blender, Rhino, Fusion…) and export it as `.glb` into `models/`.
+3. Put their photos and your renderings in `images/proposals/<id>/`. The rendering should match the angle of one of their photos so the before/after slider lines up.
+4. Add an entry to `js/proposals.js` (copy the `sample` block) with the cost lines. Subtotals, contingency, tax and total are calculated for you.
+5. Send them `proposal.html?p=<id>`. They can turn the model, place it in their space with AR on a phone, print the estimate as a PDF, and approve or ask for changes.
+
+Proposal links are unlisted and hidden from search engines, but anyone with the link can open them. Use ids that are hard to guess.
+The 3D viewer is Google's model-viewer 3.5.0 (BSD-3-Clause), bundled in `js/vendor/`.

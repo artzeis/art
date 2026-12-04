@@ -16,59 +16,67 @@ var INQUIRY_EMAIL = "hello@artzdesigns.com"; // placeholder — replace with you
   if (!form) return;
 
   var MAX_PHOTOS = 10, MAX_SIDE = 2000;
-  var input = document.getElementById("photos");
-  var drop = document.getElementById("drop");
-  var thumbs = document.getElementById("thumbs");
   var msg = document.getElementById("formMsg");
-  var photos = []; // {file, url}
 
   function say(text, kind) {
     msg.textContent = text;
     msg.className = "form-msg" + (kind ? " " + kind : "");
   }
 
-  function addFiles(list) {
-    var added = 0;
-    Array.prototype.forEach.call(list, function (f) {
-      if (!/^image\//.test(f.type)) return;
-      if (photos.length >= MAX_PHOTOS) return;
-      photos.push({ file: f, url: URL.createObjectURL(f) });
-      added++;
-    });
-    if (list.length > added && photos.length >= MAX_PHOTOS) say("Up to " + MAX_PHOTOS + " photos can be added.", "warn");
-    else say("");
-    render();
-  }
+  // Two photo groups: the client's space, and reference / inspiration images
+  function Uploader(drop) {
+    var input = document.getElementById(drop.dataset.input);
+    var thumbs = document.getElementById(drop.dataset.thumbs);
+    var self = { files: [], field: input.name };
 
-  function render() {
-    thumbs.textContent = "";
-    photos.forEach(function (p, i) {
-      var li = document.createElement("li");
-      var img = document.createElement("img");
-      img.src = p.url; img.alt = "Photo " + (i + 1);
-      var rm = document.createElement("button");
-      rm.type = "button"; rm.className = "rm";
-      rm.setAttribute("aria-label", "Remove photo " + (i + 1));
-      rm.textContent = "×";
-      rm.addEventListener("click", function () {
-        URL.revokeObjectURL(p.url);
-        photos.splice(i, 1);
-        render();
+    function render() {
+      thumbs.textContent = "";
+      self.files.forEach(function (p, i) {
+        var li = document.createElement("li");
+        var img = document.createElement("img");
+        img.src = p.url; img.alt = "Photo " + (i + 1);
+        var rm = document.createElement("button");
+        rm.type = "button"; rm.className = "rm";
+        rm.setAttribute("aria-label", "Remove photo " + (i + 1));
+        rm.textContent = "×";
+        rm.addEventListener("click", function () {
+          URL.revokeObjectURL(p.url);
+          self.files.splice(i, 1);
+          render();
+        });
+        li.appendChild(img); li.appendChild(rm);
+        thumbs.appendChild(li);
       });
-      li.appendChild(img); li.appendChild(rm);
-      thumbs.appendChild(li);
-    });
-    drop.classList.toggle("has-photos", photos.length > 0);
-  }
+      drop.classList.toggle("has-photos", self.files.length > 0);
+    }
+    function add(list) {
+      var added = 0;
+      Array.prototype.forEach.call(list, function (f) {
+        if (!/^image\//.test(f.type) || self.files.length >= MAX_PHOTOS) return;
+        self.files.push({ file: f, url: URL.createObjectURL(f) });
+        added++;
+      });
+      if (list.length > added && self.files.length >= MAX_PHOTOS) say("Up to " + MAX_PHOTOS + " photos can be added here.", "warn");
+      else say("");
+      render();
+    }
+    self.clear = function () {
+      self.files.forEach(function (p) { URL.revokeObjectURL(p.url); });
+      self.files = []; render();
+    };
 
-  input.addEventListener("change", function () { addFiles(input.files); input.value = ""; });
-  ["dragenter", "dragover"].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
-  });
-  ["dragleave", "drop"].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
-  });
-  drop.addEventListener("drop", function (e) { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+    input.addEventListener("change", function () { add(input.files); input.value = ""; });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function (e) { if (e.dataTransfer) add(e.dataTransfer.files); });
+    return self;
+  }
+  var groups = Array.prototype.map.call(form.querySelectorAll(".drop[data-input]"), Uploader);
+  var space = groups[0], refs = groups[1] || { files: [] };
 
   // Shrink large phone photos before upload (keeps submissions fast and under size limits)
   function shrink(file) {
@@ -111,28 +119,36 @@ var INQUIRY_EMAIL = "hello@artzdesigns.com"; // placeholder — replace with you
       return;
     }
     var fd = new FormData(form);
-    fd.delete("photos");
+    groups.forEach(function (g) { fd.delete(g.field); });
     var btn = form.querySelector(".submit");
 
     if (!INQUIRY_ENDPOINT) {
-      var body = summary(fd) + (photos.length ? "\n\n(I'll attach " + photos.length + " photo" + (photos.length > 1 ? "s" : "") + " of the space to this email.)" : "");
+      var n = space.files.length, r = refs.files.length;
+      var att = [];
+      if (n) att.push(n + " photo" + (n > 1 ? "s" : "") + " of the space");
+      if (r) att.push(r + " reference photo" + (r > 1 ? "s" : ""));
+      var body = summary(fd) + (att.length ? "\n\n(I'll attach " + att.join(" and ") + " to this email.)" : "");
       window.location.href = "mailto:" + INQUIRY_EMAIL +
         "?subject=" + encodeURIComponent("New project: " + (fd.get("project_type") || "inquiry") + " — " + fd.get("name")) +
         "&body=" + encodeURIComponent(body);
-      say(photos.length ? "Your email app should open with your details filled in. Please attach your photos there before sending." :
+      say(n + r ? "Your email app should open with your details filled in. Please attach your photos there before sending." :
           "Your email app should open with your details filled in.", "ok");
       return;
     }
 
     btn.disabled = true;
     say("Sending…");
-    Promise.all(photos.map(function (p) { return shrink(p.file); })).then(function (files) {
-      files.forEach(function (f) { fd.append("photos", f, f.name); });
+    var jobs = [];
+    groups.forEach(function (g) {
+      g.files.forEach(function (p) { jobs.push(shrink(p.file).then(function (f) { return [g.field, f]; })); });
+    });
+    Promise.all(jobs).then(function (files) {
+      files.forEach(function (x) { fd.append(x[0], x[1], x[1].name); });
       fd.append("_subject", "New project: " + (fd.get("project_type") || "inquiry") + " — " + fd.get("name"));
       return fetch(INQUIRY_ENDPOINT, { method: "POST", body: fd, headers: { Accept: "application/json" } });
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      form.reset(); photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); photos = []; render();
+      form.reset(); groups.forEach(function (g) { g.clear(); });
       form.classList.remove("tried");
       say("Thank you! Your project details were sent. We'll be in touch soon.", "ok");
     }).catch(function () {

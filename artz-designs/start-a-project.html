@@ -49,17 +49,23 @@
       </svg>
       <div class="eyebrow">Start a Project</div>
       <h1>Tell us about your space</h1>
-      <p>Share a few photos of the space, your budget, and what you'd love to see created there. We'll review it and get back to you to talk through ideas.</p>
+      <p>Share a few photos of the space, what you'd love to see created there, and any reference images that capture the feel. We'll turn it into a design you can see before anything is built.</p>
     </section>
+
+    <ol class="process">
+      <li><span class="step">1</span><strong>Share your space</strong><small>Photos of the space, your ideas and reference images.</small></li>
+      <li><span class="step">2</span><strong>3D model &amp; estimate</strong><small>We design it in 3D and send a cost breakdown.</small></li>
+      <li><span class="step">3</span><strong>See it in your space</strong><small>A rendering of the finished piece in your own photos.</small></li>
+    </ol>
 
     <form id="inquiry" class="inquiry" novalidate>
       <fieldset class="panel">
         <legend><span class="step">1</span> Your space</legend>
-        <label class="drop" id="drop">
+        <label class="drop" id="drop" data-input="photos" data-thumbs="thumbs">
           <input type="file" id="photos" name="photos" accept="image/*" multiple>
           <span class="drop-icon" aria-hidden="true">&#10022;</span>
           <strong>Add photos of your space</strong>
-          <small>Drag them here or tap to choose &middot; up to 10 images</small>
+          <small>A few angles of where it will go &middot; drag here or tap to choose &middot; up to 10</small>
         </label>
         <ul class="thumbs" id="thumbs" aria-label="Selected photos"></ul>
         <div class="row">
@@ -104,8 +110,15 @@
       <fieldset class="panel">
         <legend><span class="step">3</span> Your vision</legend>
         <label>What would you like created?
-          <textarea name="description" rows="6" required placeholder="A shaded lounge under the oak tree, a stage for our festival, a reading nook in the garden… Share the feel, how it will be used, materials you love, anything that inspires you."></textarea>
+          <textarea name="description" rows="5" required placeholder="A shaded lounge under the oak tree, a stage for our festival, a reading nook in the garden… How will it be used, roughly how big, and what feel are you after?"></textarea>
         </label>
+        <label class="drop drop-ref" id="refDrop" data-input="refs" data-thumbs="refThumbs">
+          <input type="file" id="refs" name="references" accept="image/*" multiple>
+          <span class="drop-icon" aria-hidden="true">&#10047;</span>
+          <strong>Add reference photos <small>(optional)</small></strong>
+          <small>Pieces, materials, colors or styles you love &middot; up to 10</small>
+        </label>
+        <ul class="thumbs" id="refThumbs" aria-label="Selected reference photos"></ul>
       </fieldset>
 
       <fieldset class="panel">
