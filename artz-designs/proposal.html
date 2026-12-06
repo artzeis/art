@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interior Remodels — Artz Designs</title>
-  <meta name="description" content="Rooms reworked from the studs out — layout, materials, built-ins and finishes that make a space feel considered and lived in.">
+  <title>Your Project Proposal — ArtZ Designs</title>
+  <meta name="description" content="Your ArtZ Designs proposal: 3D model, cost estimate and a rendering in your space.">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f4eedf">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="interiors">
+<body class="proposal">
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="index.html">
@@ -20,20 +21,21 @@
           <path d="M0 -18 V-11 M0 11 V18 M-18 0 H-11 M11 0 H18 M-12.7 -12.7 L-8 -8 M8 8 L12.7 12.7 M12.7 -12.7 L8 -8 M-8 8 L-12.7 12.7" stroke-linecap="round"/>
           <path d="M-6 6 C-14 14 -4 19 0 10" fill="#4f7a3a" stroke="none"/>
         </svg>
-        Artz <span>Designs</span>
+        ArtZ <span>Designs</span>
       </a>
       <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span></button>
       <ul class="nav">
         <li><a href="index.html">Home</a></li>
+        <li><a href="stages-installations.html">Stages &amp; Installations</a></li>
         <li><a href="landscape-design.html">Landscape Design</a></li>
-        <li><a href="festival-installations.html">Festival Installations</a></li>
-        <li><a href="stages.html">Stages</a></li>
-        <li><a href="interior-remodels.html" aria-current="page">Interior Remodels</a></li>
+        <li><a href="interior-design.html">Interior Design</a></li>
+        <li><a href="indoors-outdoors.html">Indoors Outdoors</a></li>
+        <li><a class="nav-cta" href="start-a-project.html">Start a Project</a></li>
       </ul>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="proposal">
     <section class="page-hero">
       <svg class="ornament" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
         <path d="M4 16 H70 C80 16 84 8 92 8 C98 8 100 13 96 15"/>
@@ -46,14 +48,52 @@
         <circle cx="120" cy="16" r="8" />
         <path d="M120 3 V6 M120 26 V29 M107 16 H110 M130 16 H133 M111 7 L113 9 M127 23 L129 25 M129 7 L127 9 M111 25 L113 23"/>
       </svg>
-      <div class="eyebrow">Portfolio &middot; IV</div>
-      <h1>Interior Remodels</h1>
-      <p>Rooms reworked from the studs out — layout, materials, built-ins and finishes that make a space feel considered and lived in.</p>
+      <div class="eyebrow" id="pEyebrow">Project Proposal</div>
+      <h1 id="pTitle">Your project</h1>
+      <p id="pSummary">Loading your proposal…</p>
+      <dl class="p-facts" id="pFacts"></dl>
     </section>
 
-    <section class="gallery" data-category="interiors" aria-label="Interior Remodels gallery"></section>
+    <section class="p-section" id="secSpace" hidden>
+      <h2><span class="step">1</span> Your space</h2>
+      <p class="p-sub" id="spaceNote">The photos and references you shared.</p>
+      <div class="p-photos" id="spacePhotos"></div>
+      <h3 class="p-mini" id="refHead" hidden>Your references</h3>
+      <div class="p-photos small" id="refPhotos"></div>
+    </section>
 
-    <svg class="ornament center" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+    <section class="p-section" id="secModel" hidden>
+      <h2><span class="step">2</span> 3D model</h2>
+      <p class="p-sub" id="modelNote">Drag to turn it, pinch or scroll to zoom. On a phone, tap the cube icon to place it in your space.</p>
+      <div class="p-model">
+        <model-viewer id="modelViewer" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg"
+          shadow-intensity="1" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" touch-action="pan-y"
+          alt="3D model of the proposed design"></model-viewer>
+      </div>
+    </section>
+
+    <section class="p-section" id="secEstimate" hidden>
+      <h2><span class="step">3</span> Cost estimate</h2>
+      <p class="p-sub" id="estNote"></p>
+      <div class="p-estimate" id="estimate"></div>
+      <button class="btn ghost print-btn" type="button" onclick="window.print()">Print or save as PDF</button>
+    </section>
+
+    <section class="p-section" id="secRender" hidden>
+      <h2><span class="step">4</span> In your space</h2>
+      <p class="p-sub" id="renderNote">Slide to compare your space today with the finished design.</p>
+      <div class="compare" id="compare">
+        <img class="c-before" id="cBefore" alt="Your space today">
+        <div class="c-after"><img id="cAfter" alt="Rendering of the finished design in your space"></div>
+        <span class="c-tag l">Today</span><span class="c-tag r">With the design</span>
+        <span class="c-handle" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare today and the rendering">
+      </div>
+      <div class="p-photos" id="moreRenders"></div>
+    </section>
+
+    <section class="p-section p-next" id="secNext" hidden>
+      <svg class="ornament center" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
         <path d="M4 16 H70 C80 16 84 8 92 8 C98 8 100 13 96 15"/>
         <path d="M236 16 H170 C160 16 156 24 148 24 C142 24 140 19 144 17"/>
         <path d="M70 16 C80 16 84 24 92 24" opacity=".6"/>
@@ -64,11 +104,13 @@
         <circle cx="120" cy="16" r="8" />
         <path d="M120 3 V6 M120 26 V29 M107 16 H110 M130 16 H133 M111 7 L113 9 M127 23 L129 25 M129 7 L127 9 M111 25 L113 23"/>
       </svg>
-    <a class="next" href="landscape-design.html">
-      <small>Next chapter</small>
-      <strong>Landscape Design</strong>
-      <span class="go" aria-hidden="true">&rarr;</span>
-    </a>
+      <h2>Ready for the next step?</h2>
+      <p>Approve the design to schedule engineering and fabrication, or send any changes you'd like to see.</p>
+      <div class="p-actions">
+        <a class="btn" id="approveBtn" href="#">Approve this design <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn ghost" id="changeBtn" href="#">Ask for changes</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -86,17 +128,20 @@
       </svg>
       <p class="tag">Grown by hand, built to be lived in.</p>
       <nav>
+        <a href="stages-installations.html">Stages &amp; Installations</a>
         <a href="landscape-design.html">Landscape Design</a>
-        <a href="festival-installations.html">Festival Installations</a>
-        <a href="stages.html">Stages</a>
-        <a href="interior-remodels.html">Interior Remodels</a>
+        <a href="interior-design.html">Interior Design</a>
+        <a href="indoors-outdoors.html">Indoors Outdoors</a>
+        <a href="start-a-project.html">Start a Project</a>
         <a href="index.html#contact">Contact</a>
       </nav>
-      <small>&copy; <span id="year"></span> Artz Designs</small>
+      <small>&copy; <span id="year"></span> ArtZ Designs</small>
     </div>
   </footer>
 
-  <script src="js/projects.js"></script>
+  <script src="js/proposals.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/proposal.js"></script>
+  <script type="module" src="js/vendor/model-viewer.min.js"></script>
 </body>
 </html>
