@@ -6,33 +6,31 @@
 <title>Connect Six</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful toy-shop, two friends at a table, warm and tactile.
-   IDEA: a lacquered wooden block tower standing on a tiled floor, seen in isometric like a toy diorama.
-   PICTURE: the diorama itself: sky with sun or moon, iso floor, shadowed tower, glossy cube pieces.
-   COLOUR and TYPE: sand ground on an iso lattice, maple wood, ember red vs tide blue; Fredoka.
-   LAYOUT: modest title, player cards with line meters and turn status, the big scene, controls underneath. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f1e7d8,#16151a);--ink:light-dark(#2a211a,#f1e9df);--mute:light-dark(#7a6a5a,#a99d90);
-  --card:light-dark(#fbf6ee,#201e25);--line:light-dark(#dccbb2,#34313b);
-  --sky1:light-dark(#ffd9a6,#2a2540);--sky2:light-dark(#fdf1e1,#17161e);--sun:light-dark(#fff4c9,#e9e4ff);
-  --floor:light-dark(#ead4ae,#2d2a36);--pf:light-dark(#c9a679,#221f2a);--ps:light-dark(#a9865a,#1a1820);--grid:light-dark(rgba(120,80,40,.18),rgba(255,255,255,.06));--shade:light-dark(rgba(90,50,20,.16),rgba(0,0,0,.35));
-  --wt:light-dark(#efcc98,#94704a);--wf:light-dark(#d19858,#6f4f31);--ws:light-dark(#aa733d,#523822);
-  --slot:light-dark(#9b6635,#2a1d14);--beam:light-dark(#fff3d6,#ffe9c2);
-  --a1:#ff8a6b;--b1:#ec4e2f;--c1:#b5341a;--a2:#7db6ff;--b2:#2f74df;--c2:#1d4c9e;
-  --ring:light-dark(#2a211a,#fff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: playful sci-fi arcade, two pilots docking blocks into an orbital tower.
+   IDEA: a geometric space station rack floating in deep space, seen straight on with cube depth.
+   PICTURE: the station itself: starfield, low-poly ringed planet, metal rack on a deck, glowing cubes.
+   COLOUR and TYPE: deep space blue-black, steel indigo metal, Nova rose vs Comet teal; Orbitron title, Outfit text.
+   LAYOUT: modest title, pilot cards and status, the big scene, then three giant controls: left, Drop, right. */
+:root{color-scheme:dark;
+  --bg:#070916;--ink:#eef1ff;--mute:#8f97c2;--card:#10142b;--line:#262d55;
+  --mt:#5a66a8;--mf:#3a4380;--ms:#262d5c;--slot:#080b1d;--beam:#bfe9ff;
+  --deck:#1a1f42;--df:#121633;--ds:#0c0f26;--grid:rgba(120,220,255,.14);--shade:rgba(0,0,0,.45);
+  --a1:#ffa0ad;--b1:#ff4f6d;--c1:#b4234a;--a2:#9cf5e9;--b2:#1fc6b6;--c2:#0f857c;--ring:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
-  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33'%3E%3Cpath d='M0 0L56 32.33M56 0L0 32.33M28 0V32.33' stroke='%23000' stroke-opacity='.05' fill='none'/%3E%3C/svg%3E")}
+body{margin:0;color:var(--ink);font:16px/1.5 Outfit,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='12' cy='20' r='1' opacity='.7'/%3E%3Ccircle cx='90' cy='44' r='.8' opacity='.5'/%3E%3Ccircle cx='140' cy='110' r='1.2' opacity='.6'/%3E%3Ccircle cx='50' cy='130' r='.7' opacity='.4'/%3E%3Ccircle cx='118' cy='8' r='.6' opacity='.5'/%3E%3C/g%3E%3Cpath d='M0 160L80 21.4L160 160M0 0L80 138.6L160 0' stroke='%2378dcff' stroke-opacity='.05' fill='none'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 15% 0%,rgba(31,198,182,.14),transparent 50%),radial-gradient(ellipse at 90% 30%,rgba(255,79,109,.10),transparent 45%),var(--bg)}
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,32px) max(4vw,14px) 40px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Orbitron,Outfit,sans-serif;margin:0;text-wrap:balance}
+h1 span{display:inline-block;width:.7em;height:.7em;margin-left:.25em;background:linear-gradient(135deg,var(--b1) 50%,var(--b2) 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .sub{margin:6px 0 0;color:var(--mute);max-width:64ch}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:18px}
-.pl{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;transition:border-color .2s,transform .2s,box-shadow .2s}
-.pl.on{border-color:var(--b1);transform:translateY(-2px);box-shadow:0 6px 0 -2px var(--b1)}
-.pl.p2.on{border-color:var(--b2);box-shadow:0 6px 0 -2px var(--b2)}
+.pl{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;transition:border-color .2s,box-shadow .2s;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.pl.on{border-color:var(--b1);box-shadow:inset 0 0 24px rgba(255,79,109,.25)}
+.pl.p2.on{border-color:var(--b2);box-shadow:inset 0 0 24px rgba(31,198,182,.25)}
 .pl.p2{flex-direction:row-reverse;text-align:right}
 .pl>svg{width:40px;height:44px;flex:none}.pl.on>svg{animation:hop .9s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-4px)}}
@@ -40,73 +38,86 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;text
 .pl input:hover,.pl input:focus{border-bottom-color:var(--line);outline:none}
 .pl.p2 input{text-align:right}
 .pips{display:flex;gap:3px;align-items:center;font-size:13px;color:var(--mute)}.p2 .pips{justify-content:flex-end}
-.pips i{width:12px;height:8px;border-radius:3px;background:var(--line);transition:background .3s}
+.pips i{width:12px;height:8px;background:var(--line);transform:skewX(-20deg);transition:background .3s}
 .p1 .pips i.f{background:var(--b1)}.p2 .pips i.f{background:var(--b2)}
 .pips span{margin:0 4px;white-space:nowrap}
-.pl .w{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto;line-height:1}
+.pl .w{font:700 28px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto}
 .pl.p2 .w{margin-left:0;margin-right:auto}
 .st{font-size:17px;font-weight:600;text-align:center;padding:0 6px;min-width:12ch;max-width:24ch;text-wrap:balance;margin:0}
-.st.warn{color:light-dark(#b5341a,#ff9b80)}
-.stage{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;border:2px solid var(--line);
-  background:radial-gradient(circle at 84% 16%,var(--sun) 0 44px,color-mix(in srgb,var(--sun) 35%,transparent) 46px,transparent 90px),linear-gradient(var(--sky1),var(--sky2) 70%)}
-#board{display:block;width:100%;height:auto;max-height:70vh;outline:none;touch-action:manipulation;cursor:pointer}
+.st.warn{color:#ffb0bd}
+.stage{position:relative;margin-top:14px;border-radius:20px;overflow:hidden;border:2px solid var(--line);
+  background:radial-gradient(ellipse at 20% 80%,rgba(31,198,182,.16),transparent 55%),radial-gradient(ellipse at 80% 10%,rgba(255,79,109,.14),transparent 50%),linear-gradient(#0d1233,#070916)}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#board{position:relative;display:block;width:100%;height:auto;max-height:max(300px,calc(100vh - 400px));outline:none;touch-action:manipulation;cursor:pointer}
 .stage:has(#board:focus-visible){box-shadow:0 0 0 3px var(--ring)}
-.banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 18px;font-weight:700;font-size:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);white-space:nowrap;max-width:calc(100% - 24px)}
+.banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 18px;font-weight:700;font-size:20px;box-shadow:0 10px 40px rgba(0,0,0,.5);white-space:nowrap;max-width:calc(100% - 24px)}
 .banner.show{display:flex;animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
 @keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 .fx{position:absolute;inset:0;pointer-events:none}
 .cf{position:absolute;top:-24px;width:16px;height:18px;animation:cf var(--t) cubic-bezier(.25,.4,.55,1) forwards}
 @keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+/* the three giant controls */
+.pad{display:flex;justify-content:center;gap:clamp(10px,2.5vw,20px);margin-top:16px}
+.big{--z:clamp(92px,27vw,132px);width:var(--z);height:var(--z);padding:0;border-radius:22px;display:grid;place-items:center;align-content:center;gap:2px;
+  background:var(--card);border:3px solid var(--line);color:var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .1s,border-color .2s,background .2s}
+.big:active:not(:disabled){transform:scale(.94)}
+.big svg{width:58%;height:58%}
+.big.arrow path{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.big.dropb{color:#fff;border-color:transparent;font:800 clamp(17px,4.6vw,22px)/1 Orbitron,sans-serif}
+.big.dropb svg{width:44%;height:44%}
+.big.dropb small{font:600 13px/1.2 Outfit,sans-serif;opacity:.9}
+.big.dropb.t1{background:linear-gradient(160deg,var(--b1),var(--c1));box-shadow:0 0 28px rgba(255,79,109,.45)}
+.big.dropb.t2{background:linear-gradient(160deg,var(--b2),var(--c2));box-shadow:0 0 28px rgba(31,198,182,.45)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:18px}
 button{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mute)}button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){border-color:var(--mute)}button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
 button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0;min-width:60px;padding-inline:14px}
-.seg button[aria-pressed=true]{background:var(--wf);color:#fff}
+.seg button[aria-pressed=true]{background:var(--mf);color:#fff}
 .help{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
 kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--card)}
 /* svg */
-.t,.f,.s{stroke:rgba(0,0,0,.2);stroke-width:.6;stroke-linejoin:round}
-.wd .t{fill:var(--wt)}.wd .f{fill:var(--wf)}.wd .s{fill:var(--ws)}
+.t,.f,.s{stroke:rgba(0,0,0,.25);stroke-width:.6;stroke-linejoin:round}
+.mt .t{fill:var(--mt)}.mt .f{fill:var(--mf)}.mt .s{fill:var(--ms)}
 .k1 .t{fill:var(--a1)}.k1 .f{fill:var(--b1)}.k1 .s{fill:var(--c1)}
 .k2 .t{fill:var(--a2)}.k2 .f{fill:var(--b2)}.k2 .s{fill:var(--c2)}
-.hl{fill:#fff;opacity:.28}.ed{stroke:#fff;stroke-opacity:.55;stroke-width:1.6;stroke-linecap:round}
-.em{fill:none;stroke:rgba(255,255,255,.88);stroke-width:2.6;vector-effect:non-scaling-stroke}
-.plat .t{fill:var(--floor)}.plat .f{fill:var(--pf)}.plat .s{fill:var(--ps)}.fg{stroke:var(--grid);stroke-width:1}.shd{fill:var(--shade)}
-.slot{fill:var(--slot);opacity:.5}
-.beam{fill:var(--beam);opacity:.35}
-.lab{fill:rgba(255,255,255,.75);font:600 .42px Fredoka,sans-serif;text-anchor:middle}
-.pill{fill:var(--ink);opacity:.85}.lab.hot{fill:var(--bg)}
-.ghost{opacity:.35}.dim{opacity:.4}
+.hl{fill:#fff;opacity:.3}.ed{stroke:#fff;stroke-opacity:.6;stroke-width:1.6;stroke-linecap:round}
+.em{fill:none;stroke:rgba(255,255,255,.92);stroke-width:2.6;vector-effect:non-scaling-stroke}
+.deck .t{fill:var(--deck)}.deck .f{fill:var(--df)}.deck .s{fill:var(--ds)}.fg{stroke:var(--grid);stroke-width:1}.shd{fill:var(--shade)}
+.trim{stroke:#78dcff;stroke-opacity:.5;stroke-width:1.5}
+.slot{fill:var(--slot);opacity:.8}
+.beam{fill:var(--beam);opacity:.18}
+.lab{fill:rgba(220,230,255,.7);font:600 .4px Outfit,sans-serif;text-anchor:middle}
+.pill{fill:#fff}.lab.hot{fill:var(--bg)}
+.star{fill:#fff}.tw{animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.15}}
+.cst{stroke:#9fb4ff;stroke-opacity:.25;stroke-width:1;fill:none}
+.ghost{opacity:.3}.dim{opacity:.35}
 .hint polygon{fill-opacity:.18;stroke-width:1.6;stroke-dasharray:4 3;animation:pulse 1s ease-in-out infinite alternate}
 .hint.k1 polygon{fill:var(--b1);stroke:var(--b1)}.hint.k2 polygon{fill:var(--b2);stroke:var(--b2)}
 @keyframes pulse{to{fill-opacity:.45}}
 .hold{animation:bob 1.2s ease-in-out infinite}
-.tab{fill:var(--card);stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
-.tab.k1{fill:var(--b1);stroke:var(--c1)}.tab.k2{fill:var(--b2);stroke:var(--c2)}
-.arw{fill:none;stroke:var(--mute);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.arw.lit{stroke:#fff}
-.tabw.off{opacity:.35}.tabw:not(.off):hover .tab:not(.k1):not(.k2){stroke:var(--mute)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .drop{animation:fall var(--d) both}
 @keyframes fall{0%{transform:translateY(calc(var(--fall) * -1));animation-timing-function:cubic-bezier(.5,0,1,.7)}
   78%{transform:none;animation-timing-function:ease-out}88%{transform:translateY(-7px);animation-timing-function:ease-in}100%{transform:none}}
 .win{animation:glow .7s ease-in-out infinite alternate}
-@keyframes glow{to{filter:brightness(1.3)}}
+@keyframes glow{to{filter:brightness(1.35)}}
 .win .t,.win .f,.win .s{stroke:#fff;stroke-width:1.6}
 .wl{stroke:#fff;stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:8 8;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-16}}
-@media(prefers-reduced-motion:reduce){.hold,.wl,.win,.hint polygon,.pl.on>svg,.banner.show{animation:none}.drop{animation-duration:1ms}.cf{display:none}}
+@media(prefers-reduced-motion:reduce){.hold,.wl,.win,.hint polygon,.pl.on>svg,.banner.show,.tw{animation:none}.drop{animation-duration:1ms}.cf{display:none}}
 @media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st{grid-column:1/-1;grid-row:1;max-width:none}
-  .pl{padding:8px 10px;gap:8px}.pl>svg{width:30px;height:34px}.pl input{font-size:16px}.pl .w{font-size:22px}
+  .pl{padding:8px 10px;gap:8px}.pl>svg{width:30px;height:34px}.pl input{font-size:16px}.pl .w{font-size:20px}
   .pips i{width:8px}.pips span{display:none}.banner{font-size:17px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1>Connect Six</h1>
-  <p class="sub">Take turns dropping blocks into the isometric tower. Stack six of your colour in a row — across, up or on a diagonal — to win the round.</p>
+  <h1>Connect Six<span aria-hidden="true"></span></h1>
+  <p class="sub">Two pilots take turns docking cubes into the orbital rack. Line up six of your colour — across, up or on a diagonal — to win the round.</p>
 
   <section class="bar" aria-label="Players">
     <div class="pl p1" id="pc1"><svg viewBox="-20 -22 40 44" aria-hidden="true"><g class="k1"><polygon class="t" points="0,-20 17,-10 0,0 -17,-10"/><polygon class="f" points="-17,-10 0,0 0,20 -17,10"/><polygon class="s" points="0,0 17,-10 17,10 0,20"/><circle cx="-8.5" cy="5" r="4" class="em"/></g></svg>
@@ -117,9 +128,16 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
   </section>
 
   <div class="stage" id="stage">
+    <svg class="sky" id="sky" viewBox="0 0 1000 600" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"></svg>
     <svg id="board" tabindex="0" role="application" aria-label="Game board. Use left and right arrows to pick a column, Enter to drop."></svg>
     <div class="fx" id="fx"></div>
     <div class="banner" id="banner" role="status"><span id="btxt"></span><button class="go" id="again">Play again</button></div>
+  </div>
+
+  <div class="pad">
+    <button class="big arrow" id="left" aria-label="Move left one column"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 18L30 50L62 82"/></svg></button>
+    <button class="big dropb t1" id="dropb"><svg viewBox="-20 -22 40 44" aria-hidden="true"><g><polygon points="0,-20 17,-10 0,0 -17,-10" fill="rgba(255,255,255,.95)"/><polygon points="-17,-10 0,0 0,20 -17,10" fill="rgba(255,255,255,.7)"/><polygon points="0,0 17,-10 17,10 0,20" fill="rgba(255,255,255,.5)"/></g></svg>Drop<small id="dcol">Column 5</small></button>
+    <button class="big arrow" id="right" aria-label="Move right one column"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M38 18L70 50L38 82"/></svg></button>
   </div>
 
   <div class="ctl">
@@ -131,13 +149,14 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
     <button id="snd" aria-pressed="true">Sound on</button>
     <button id="reset">Reset scores</button>
   </div>
-  <p class="help" id="help"><kbd>←</kbd> <kbd>→</kbd> choose a column · <kbd>Enter</kbd> drop · <kbd>U</kbd> undo · <kbd>N</kbd> new round · or just tap an arrow or anywhere in a column</p>
+  <p class="help"><kbd>←</kbd> <kbd>→</kbd> choose a column · <kbd>Enter</kbd> drop · <kbd>U</kbd> undo · <kbd>N</kbd> new round · tapping a column on the board picks it, tapping it again drops</p>
 </main>
 
 <script>
 {
 const SIZES=[[9,8,'9×8'],[11,9,'11×9'],[13,10,'13×10']];
 const MODES=[['pvp','2 players'],['cpu','vs computer']];
+const DEF=['Nova','Comet'];
 // straight-on view: front faces are true squares; depth recedes up and to the right
 const S=46,OA=.34*S,OB=.24*S;
 const P=(x,d,h)=>[x*S-d*OA,d*OB-h*S];
@@ -149,8 +168,10 @@ const store={get(k,d){try{const v=localStorage.getItem('c6-'+k);return v==null?d
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let size=store.get('size',innerWidth<600?0:1),mode=store.get('mode','pvp'),hints=store.get('hints',true),sound=store.get('sound',true);
-let wins=store.get('wins',{1:0,2:0}),names=store.get('names',['Ember','Tide']);
+let wins=store.get('wins',{1:0,2:0}),names=store.get('names',DEF.slice());
+names=names.map((n,i)=>n==='Ember'?'Nova':n==='Tide'?'Comet':n);
 let C,R,g,moves,turn,starter=2,over,line,sel,busy=false,cpuTimer=0;
+const nm=k=>names[k-1]||DEF[k-1];
 
 /* ---------- drawing ---------- */
 function box(x0,x1,d0,d1,h0,h1,cls,shine){
@@ -174,57 +195,76 @@ const hintCube=(c,r,p)=>box(c+.06,c+.94,.08,.92,r+.03,r+.97,'hint k'+p)+'</g>';
 const height=c=>g[c].length;
 
 const PX0=-.8,PX1=()=>C+.8,PD0=-1,PD1=2,PH=-.55;
-function scene(){
-  // a tiled diorama base the tower stands on
-  let o=box(PX0,PX1(),PD0,PD1,PH-.45,PH,'plat')+'</g>';
-  const ln=(a,b)=>`<line class="fg" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+function space(){
+  const vx=0,vy=0,vw=1000,vh=600,S=60;
+  // seeded so the sky stays put between renders
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let o='';
+  for(let i=0;i<90;i++){const x=vx+rnd()*vw,y=vy+rnd()*vh,r=rnd()*1.3+.3;
+    o+=`<circle class="star${i%7?'':' tw'}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" opacity="${(.3+rnd()*.6).toFixed(2)}" style="animation-delay:${(rnd()*2).toFixed(1)}s"/>`}
+  // a constellation in the upper left
+  const cs=[[.06,.12],[.13,.06],[.2,.1],[.17,.2],[.26,.17]].map(q=>[vx+q[0]*vw,vy+q[1]*vh]);
+  o+=`<polyline class="cst" points="${pt(cs)}"/>`+cs.map(q=>`<circle class="star" cx="${q[0].toFixed(0)}" cy="${q[1].toFixed(0)}" r="2"/>`).join('');
+  // low-poly ringed planet in the upper right
+  const r=S*1.25,cx=vx+vw-r*2.4,cy=vy+r*1.5;
+  const ring=(sweep)=>`<path d="M${-r*2} 0A${r*2} ${r*.5} 0 0 ${sweep} ${r*2} 0" fill="none" stroke="#9cf5e9" stroke-opacity=".55" stroke-width="5"/>`;
+  o+=`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) rotate(-16)">${ring(1)}`+
+     `<clipPath id="pc"><circle r="${r}"/></clipPath><g clip-path="url(#pc)">`+
+     `<rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="#3b4796"/>`+
+     `<polygon points="${-r},${-r} ${r*.4},${-r} ${-r*.3},${r*.1} ${-r},${r*.4}" fill="#5868c0"/>`+
+     `<polygon points="${r*.4},${-r} ${r},${-r*.2} ${-r*.3},${r*.1}" fill="#4a59ad"/>`+
+     `<polygon points="${-r},${r*.4} ${-r*.3},${r*.1} ${r*.2},${r} ${-r},${r}" fill="#2c3778"/>`+
+     `<polygon points="${-r*.3},${r*.1} ${r},${-r*.2} ${r},${r} ${r*.2},${r}" fill="#232c63"/>`+
+     `<rect x="${-r}" y="${-r*.12}" width="${2*r}" height="${r*.16}" fill="#ff8b9c" opacity=".35"/></g>${ring(0)}</g>`;
+  // a small faceted moon
+  const mx=vx+vw*.1,my=vy+vh*.72,mr=S*.32;
+  o+=`<polygon points="${mx},${my-mr} ${mx+mr*.87},${my-mr/2} ${mx+mr*.87},${my+mr/2} ${mx},${my+mr} ${mx-mr*.87},${my+mr/2} ${mx-mr*.87},${my-mr/2}" fill="#2b335f" stroke="#78dcff" stroke-opacity=".35"/>`;
+  return o;
+}
+function deck(){
+  let o=box(PX0,PX1(),PD0,PD1,PH-.45,PH,'deck')+'</g>';
+  const ln=(a,b,c='fg')=>`<line class="${c}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
   for(let x=PX0+1;x<PX1();x++)o+=ln(P(x,PD0,PH),P(x,PD1,PH));
   for(let d=Math.ceil(PD0);d<PD1;d++)o+=ln(P(PX0,d,PH),P(PX1(),d,PH));
-  // shadow cast back-right by a light from the front-left
-  o+=`<polygon class="shd" points="${pt([P(-.5,-.55,PH),P(C+.5,-.55,PH),P(C+.5+.5,-.95,PH),P(-.5+.5,-.95,PH)])}"/>`;
-  o+=`<polygon class="shd" points="${pt([P(C+.5,1.4,PH),P(C+.5,-.55,PH),P(C+.75,-.55,PH),P(C+.75,1.2,PH)])}"/>`;
+  o+=ln(P(PX0,PD1,PH-.22),P(PX1(),PD1,PH-.22),'trim');
+  o+=`<polygon class="shd" points="${pt([P(-.5,-.55,PH),P(C+.5,-.55,PH),P(C+1,-.95,PH),P(0,-.95,PH)])}"/>`;
   return o;
 }
 
 function render(anim){
-  const pts=[P(PX0,PD1,PH-.45),P(PX1(),PD1,PH-.45),P(PX1(),PD0,PH),P(PX1(),PD0,R+.5),P(PX0,1,R+2.15),P(C,.5,R+2.15)];
+  const pts=[P(PX0,PD1,PH-.45),P(PX1(),PD1,PH-.45),P(PX1(),PD0,PH),P(PX1(),PD0,R+.5),P(PX0,1,R+1.9)];
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const vx=Math.min(...xs)-14,vy=Math.min(...ys)-8,vw=Math.max(...xs)-vx+14,vh=Math.max(...ys)-vy+18;
   svg.setAttribute('viewBox',`${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);
   const hc=(!over&&!busy&&!cpuTurn())?sel:-1;
-  let o=scene();
-  o+=box(-.5,C+.5,-.55,1.4,-.55,0,'wd')+'</g>';
+  let o=deck();
+  o+=box(-.5,C+.5,-.55,1.4,-.55,0,'mt')+'</g>';
   for(let c=0;c<C;c++){
-    if(c===hc)o+=`<rect class="pill" transform="${face(c,1.4,0,true)}" x=".18" y=".08" width=".64" height=".42" rx=".2"/>`;
-    o+=`<g transform="${face(c,1.4,0,true)}"><text class="lab${c===hc?' hot':''}" x=".5" y=".42">${c+1}</text></g>`;
+    if(c===hc)o+=`<rect class="pill" transform="${face(c,1.4,0,true)}" x=".18" y=".07" width=".64" height=".42" rx=".08"/>`;
+    o+=`<g transform="${face(c,1.4,0,true)}"><text class="lab${c===hc?' hot':''}" x=".5" y=".41">${c+1}</text></g>`;
   }
-  o+=box(-.3,C+.3,-.3,0,0,R+.25,'wd')+'</g>';
-  o+=box(-.42,C+.42,-.4,.1,R+.25,R+.47,'wd')+'</g>';
+  o+=box(-.3,C+.3,-.3,0,0,R+.25,'mt')+'</g>';
+  o+=box(-.42,C+.42,-.4,.1,R+.25,R+.45,'mt')+'</g>';
   for(let c=0;c<C;c++)for(let r=0;r<R;r++)
-    o+=`<rect class="slot" transform="${face(c,0,r)}" x=".12" y=".12" width=".76" height=".76" rx=".14"/>`;
-  if(hc>=0)o+=`<rect class="beam" transform="${face(hc,0,0)}" x=".04" y="0" width=".92" height="${R+.2}" rx=".1"/>`;
-  o+=box(-.44,-.1,-.3,1.05,0,R+.25,'wd')+'</g>';
+    o+=`<polygon class="slot" transform="${face(c,0,r)}" points=".22,.12 .78,.12 .88,.22 .88,.78 .78,.88 .22,.88 .12,.78 .12,.22"/>`;
+  if(hc>=0)o+=`<rect class="beam" transform="${face(hc,0,0)}" x=".04" y="0" width=".92" height="${R+.2}"/>`;
+  o+=box(-.44,-.1,-.3,1.05,0,R+.25,'mt')+'</g>';
   const inLine=(c,r)=>line&&line.some(q=>q[0]===c&&q[1]===r);
   const last=moves[moves.length-1],hs=hints&&!over&&!busy?threats():[];
   for(let c=0;c<C;c++){
     for(let r=0;r<height(c);r++){
       const p=g[c][r],cls=line?(inLine(c,r)?'win':'dim'):'';
       if(anim&&last&&last[0]===c&&last[1]===r)
-        o+=`<g class="drop" style="--fall:${((R+1.4-r)*S).toFixed(0)}px;--d:${fallMs(r)}ms">`+cube(c,r,p,cls)+'</g>';
+        o+=`<g class="drop" style="--fall:${((R+1.1-r)*S).toFixed(0)}px;--d:${fallMs(r)}ms">`+cube(c,r,p,cls)+'</g>';
       else o+=cube(c,r,p,cls);
     }
     if(height(c)<R){
       if(c===hc)o+=cube(c,height(c),turn,'ghost');
       const h=hs.find(q=>q.c===c);if(h)o+=hintCube(c,height(c),h.p);
     }
+    if(c===hc&&height(c)<R)o+=`<g class="hold">`+cube(c,R+.7,turn)+'</g>';
   }
-  o+=box(C+.1,C+.44,-.3,1.05,0,R+.25,'wd')+'</g>';
-  // big drop buttons above every column
-  for(let c=0;c<C;c++){
-    const full=height(c)>=R,on=c===hc&&!full,dis=over||busy||cpuTurn()||full;
-    o+=`<g class="tabw${dis?' off':''}"><g class="${on?'hold':''}"><g transform="${face(c,.5,R+.7)}"><rect class="tab${on?' k'+turn:''}" x=".05" y="0" width=".9" height="1.4" rx=".2"/>`+
-       `<path class="arw${on?' lit':''}" d="M.28 .78L.5 .5L.72 .78M.5 .5V1.1"/></g></g></g>`;
-  }
+  o+=box(C+.1,C+.44,-.3,1.05,0,R+.25,'mt')+'</g>';
   if(line){
     const a=line[0],b=line[line.length-1],p1=P(a[0]+.5,.92,a[1]+.5),p2=P(b[0]+.5,.92,b[1]+.5);
     o+=`<line class="wl" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"/>`;
@@ -232,7 +272,7 @@ function render(anim){
   svg.innerHTML=o;
   status(hs);
 }
-const fallMs=r=>reduce()?0:Math.round(260+Math.sqrt(R+1.4-r)*110);
+const fallMs=r=>reduce()?0:Math.round(260+Math.sqrt(R+1.1-r)*110);
 
 /* ---------- rules ---------- */
 function findLine(c,r){
@@ -307,8 +347,9 @@ function tone(f,t0,len,type='triangle',vol=.18){
     v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
     o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}
 }
-const clack=r=>{tone(220+r*28,0,.12,'square',.06);tone(110+r*14,0,.18)};
-const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.14));
+const clack=r=>{tone(330+r*30,0,.14,'sine',.12);tone(110+r*14,0,.2,'triangle',.12)};
+const blip=()=>tone(880,0,.05,'sine',.05);
+const fanfare=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.4,'sine',.13));
 
 /* ---------- flow ---------- */
 function newGame(keepStarter){
@@ -322,14 +363,13 @@ function newGame(keepStarter){
 }
 
 function status(hs=[]){
-  const nm=k=>names[k-1]||(k===1?'Ember':'Tide');
   $('pc1').classList.toggle('on',!over&&turn===1);$('pc2').classList.toggle('on',!over&&turn===2);
   $('w1').textContent=wins[1];$('w2').textContent=wins[2];
   for(const k of [1,2]){const n=Math.min(6,bestRun(k));
     $('r'+k).innerHTML=(k===2?`<span>${n}/6</span>`:'')+Array.from({length:6},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')+(k===1?`<span>${n}/6</span>`:'');
     $('r'+k).title=`Longest line: ${n} of 6`}
   let msg,warn=false;
-  if(over==='draw')msg='The tower is full — a draw!';
+  if(over==='draw')msg='The rack is full — a draw!';
   else if(over)msg=`${nm(over)} wins with six in a row!`;
   else if(cpuTurn())msg=`${nm(2)} is thinking…`;
   else{
@@ -340,6 +380,13 @@ function status(hs=[]){
   }
   st.textContent=msg;st.classList.toggle('warn',warn);
   $('undo').disabled=!moves.length||busy;
+  // giant controls
+  const locked=!!over||busy||cpuTurn();
+  const db=$('dropb');db.className='big dropb t'+turn;
+  db.disabled=locked||height(sel)>=R;
+  $('dcol').textContent=height(sel)>=R?`Column ${sel+1} full`:`Column ${sel+1}`;
+  db.setAttribute('aria-label',`Drop ${nm(turn)}'s cube in column ${sel+1}`);
+  $('left').disabled=$('right').disabled=locked;
 }
 
 function drop(c,byCpu){
@@ -350,11 +397,12 @@ function drop(c,byCpu){
   setTimeout(()=>{
     busy=false;clack(r);line=findLine(c,r);
     if(line){over=turn;wins[turn]++;store.set('wins',wins);celebrate()}
-    else if(moves.length===C*R){over='draw';showBanner('A draw — the tower is full!')}
+    else if(moves.length===C*R){over='draw';showBanner('A draw — the rack is full!')}
     else turn=3-turn;
     render();maybeCpu();
   },fallMs(r));
 }
+function move(dx){if(over||busy||cpuTurn())return;sel=(sel+dx+C)%C;blip();render()}
 
 function undoOne(){
   const [c]=moves.pop(),p=g[c].pop();
@@ -372,8 +420,7 @@ function undo(){
 
 function showBanner(t){$('btxt').textContent=t;$('banner').classList.add('show')}
 function celebrate(){
-  const nm=names[over-1]||(over===1?'Ember':'Tide');
-  showBanner(`${nm} wins!`);fanfare();
+  showBanner(`${nm(over)} wins!`);fanfare();
   if(reduce())return;
   const fx=$('fx'),hgt=fx.clientHeight+60,k=over;let o='';
   for(let i=0;i<46;i++){
@@ -397,20 +444,24 @@ function buildSegs(){
 }
 
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=colAt(e);if(c!==sel){sel=c;if(!busy)render()}});
-svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!busy)render()});
 svg.addEventListener('click',e=>{
+  if(over||busy||cpuTurn())return;
   const c=colAt(e);
-  sel=c;drop(c);
+  // tapping a column picks it; tapping the picked column drops
+  if(c!==sel){sel=c;blip();render()}else drop(c);
 });
-svg.addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();sel=(sel+(e.key==='ArrowLeft'?C-1:1))%C;if(!busy)render()}
-  else if(e.key==='Enter'||e.key===' '){e.preventDefault();drop(sel)}
-  else if(/^[1-9]$/.test(e.key))drop(+e.key-1);
-});
+$('left').onclick=()=>move(-1);
+$('right').onclick=()=>move(1);
+$('dropb').onclick=()=>drop(sel);
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;
-  if(e.key==='u'||e.key==='U')undo();
-  if(e.key==='n'||e.key==='N')newGame();
+  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const onBtn=e.target.tagName==='BUTTON';
+  if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();move(1)}
+  else if((e.key==='Enter'||e.key===' ')&&!onBtn){e.preventDefault();drop(sel)}
+  else if(/^[1-9]$/.test(e.key)){const c=+e.key-1;if(c<C&&!over&&!busy&&!cpuTurn()){sel=c;drop(c)}}
+  else if(e.key==='u'||e.key==='U')undo();
+  else if(e.key==='n'||e.key==='N')newGame();
 });
 $('undo').onclick=undo;
 $('new').onclick=()=>newGame();
@@ -420,12 +471,13 @@ $('hint').onclick=()=>{hints=!hints;store.set('hints',hints);buildSegs();if(!bus
 $('snd').onclick=()=>{sound=!sound;store.set('sound',sound);buildSegs();if(sound)clack(3)};
 $('size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.i;store.set('size',size);newGame(true)});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('mode',mode);
-  if(mode==='cpu'&&names[1]==='Tide'){names[1]='Computer';$('n2').value='Computer';store.set('names',names)}
-  if(mode==='pvp'&&names[1]==='Computer'){names[1]='Tide';$('n2').value='Tide';store.set('names',names)}
+  if(mode==='cpu'&&names[1]===DEF[1]){names[1]='Computer';$('n2').value='Computer';store.set('names',names)}
+  if(mode==='pvp'&&names[1]==='Computer'){names[1]=DEF[1];$('n2').value=DEF[1];store.set('names',names)}
   newGame(true)});
 [1,2].forEach(k=>{const i=$('n'+k);i.value=names[k-1];
   i.addEventListener('input',()=>{names[k-1]=i.value.trim();store.set('names',names);status()})});
 
+$('sky').innerHTML=space();
 newGame();
 }
 </script>
