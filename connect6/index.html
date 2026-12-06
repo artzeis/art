@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Six</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful toy-shop, two friends at a table, warm and tactile.
+   IDEA: a lacquered wooden block tower seen in isometric, like a toy on a shelf.
+   PICTURE: the isometric board itself: plinth, slotted back wall, stacked cube pieces.
+   COLOUR and TYPE: sand paper ground on an iso lattice, maple wood, ember red vs tide blue; Fredoka.
+   LAYOUT: modest title, player cards with turn status, the big board, controls underneath. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f1e7d8,#16151a);--lat:light-dark(#e3d5bf,#222028);--ink:light-dark(#2a211a,#f1e9df);--mute:light-dark(#7a6a5a,#a99d90);
+  --card:light-dark(#fbf6ee,#201e25);--line:light-dark(#dccbb2,#34313b);
+  --wt:light-dark(#ecc893,#8c6a46);--wf:light-dark(#cf9658,#6c4d30);--ws:light-dark(#a9733e,#523822);
+  --slot:light-dark(#9b6635,#2f2117);--hot:light-dark(#f7dfb6,#a7825b);
+  --a1:#ff8466;--b1:#ec4e2f;--c1:#b83518;--a2:#76b1ff;--b2:#2f74df;--c2:#1f4fa3;
+  --ring:light-dark(#2a211a,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33'%3E%3Cpath d='M0 0L56 32.33M56 0L0 32.33M28 0V32.33' stroke='%23000' stroke-opacity='.06' fill='none'/%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 40px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:20px}
+.pl{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;transition:border-color .2s,transform .2s}
+.pl.on{border-color:var(--b1);transform:translateY(-2px)}.pl.p2.on{border-color:var(--b2)}
+.pl.p2{flex-direction:row-reverse;text-align:right}
+.pl svg{width:40px;height:44px;flex:none}
+.pl input{font:inherit;font-size:18px;font-weight:600;color:var(--ink);background:none;border:0;border-bottom:2px dashed transparent;padding:2px 0;width:100%;min-height:32px}
+.pl input:hover,.pl input:focus{border-bottom-color:var(--line);outline:none}
+.pl.p2 input{text-align:right}
+.pl small{display:block;color:var(--mute);font-size:14px}
+.pl .w{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto;line-height:1}
+.pl.p2 .w{margin-left:0;margin-right:auto}
+.st{font-size:17px;font-weight:600;text-align:center;padding:0 6px;min-width:10ch;max-width:22ch;text-wrap:balance}
+.stage{position:relative;margin-top:14px}
+#board{display:block;width:100%;height:auto;max-height:68vh;outline:none;border-radius:18px;touch-action:manipulation;cursor:pointer}
+#board:focus-visible{box-shadow:0 0 0 3px var(--ring)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+button{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-width:64px}
+.seg button[aria-pressed=true]{background:var(--wf);color:#fff}
+.help{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
+kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--card)}
+/* svg faces */
+.t,.f,.s{stroke:rgba(0,0,0,.18);stroke-width:.6;stroke-linejoin:round}
+.wd .t{fill:var(--wt)}.wd .f{fill:var(--wf)}.wd .s{fill:var(--ws)}
+.k1 .t{fill:var(--a1)}.k1 .f{fill:var(--b1)}.k1 .s{fill:var(--c1)}
+.k2 .t{fill:var(--a2)}.k2 .f{fill:var(--b2)}.k2 .s{fill:var(--c2)}
+.em{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.4;vector-effect:non-scaling-stroke}
+.slot{fill:var(--slot);opacity:.55}.slot.hot{fill:var(--hot);opacity:.7}
+.lab{fill:rgba(255,255,255,.8);font:600 .42px Fredoka,sans-serif;text-anchor:middle}.lab.hot{fill:#fff}
+.ghost{opacity:.33}.dim{opacity:.38}
+.hold{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.drop{animation:fall var(--d) both}
+@keyframes fall{0%{transform:translateY(calc(var(--fall) * -1));animation-timing-function:cubic-bezier(.5,0,1,.7)}
+  78%{transform:none;animation-timing-function:ease-out}88%{transform:translateY(-6px);animation-timing-function:ease-in}100%{transform:none}}
+.win .t,.win .f,.win .s{stroke:#fff;stroke-width:1.6}
+.wl{stroke:#fff;stroke-width:5;stroke-linecap:round;fill:none;opacity:.9;stroke-dasharray:8 8;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+@media(prefers-reduced-motion:reduce){.hold,.wl{animation:none}.drop{animation-duration:1ms}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st{grid-column:1/-1;grid-row:1;max-width:none}
+  .pl{padding:8px 10px;gap:8px}.pl svg{width:30px;height:34px}.pl input{font-size:16px}.pl .w{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Connect Six</h1>
+  <p class="sub">Two players take turns dropping blocks into the isometric tower. Stack six of your colour in a row — across, up or on a diagonal — to win the round.</p>
+
+  <section class="bar" aria-label="Players">
+    <div class="pl p1" id="pc1"><svg viewBox="-20 -22 40 44" aria-hidden="true"><g class="k1"><polygon class="t" points="0,-20 17,-10 0,0 -17,-10"/><polygon class="f" points="-17,-10 0,0 0,20 -17,10"/><polygon class="s" points="0,0 17,-10 17,10 0,20"/></g></svg>
+      <div><input id="n1" aria-label="Player one name" maxlength="16"><small>Ember · ring</small></div><span class="w" id="w1" aria-label="Player one wins">0</span></div>
+    <p class="st" id="st" aria-live="polite"></p>
+    <div class="pl p2" id="pc2"><svg viewBox="-20 -22 40 44" aria-hidden="true"><g class="k2"><polygon class="t" points="0,-20 17,-10 0,0 -17,-10"/><polygon class="f" points="-17,-10 0,0 0,20 -17,10"/><polygon class="s" points="0,0 17,-10 17,10 0,20"/></g></svg>
+      <div><input id="n2" aria-label="Player two name" maxlength="16"><small>Tide · diamond</small></div><span class="w" id="w2" aria-label="Player two wins">0</span></div>
+  </section>
+
+  <div class="stage"><svg id="board" tabindex="0" role="application" aria-label="Game board. Use left and right arrows to pick a column, Enter to drop."></svg></div>
+
+  <div class="ctl">
+    <button id="undo">Undo</button>
+    <button id="new" class="go">New round</button>
+    <div class="seg" role="group" aria-label="Board size" id="size"></div>
+    <button id="reset">Reset scores</button>
+  </div>
+  <p class="help"><kbd>←</kbd> <kbd>→</kbd> choose a column · <kbd>Enter</kbd> drop · <kbd>U</kbd> undo · <kbd>N</kbd> new round</p>
+</main>
+
+<script>
+{
+const SIZES=[[9,8,'9×8'],[11,9,'11×9'],[13,10,'13×10']];
+const S=38,CX=S*Math.cos(Math.PI/6),CY=S/2;
+const P=(x,d,h)=>[(x-d)*CX,(x+d)*CY-h*S];
+const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const $=id=>document.getElementById(id);
+const svg=$('board'),st=$('st');
+const store={get(k,d){try{const v=localStorage.getItem('c6-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('c6-'+k,JSON.stringify(v))}catch(e){}}};
+
+let size=store.get('size',1),C,R,g,moves,turn,starter=1,over,line,sel,busy=false;
+let wins=store.get('wins',{1:0,2:0}),names=store.get('names',['Ember','Tide']);
+
+function box(x0,x1,d0,d1,h0,h1,cls,extra=''){
+  return `<g class="${cls}"${extra}><polygon class="t" points="${pt([P(x0,d0,h1),P(x1,d0,h1),P(x1,d1,h1),P(x0,d1,h1)])}"/>`+
+  `<polygon class="f" points="${pt([P(x0,d1,h0),P(x1,d1,h0),P(x1,d1,h1),P(x0,d1,h1)])}"/>`+
+  `<polygon class="s" points="${pt([P(x1,d0,h0),P(x1,d1,h0),P(x1,d1,h1),P(x1,d0,h1)])}"/>`;
+}
+// matrix mapping a unit square onto the vertical plane at depth d (x right, y up)
+const face=(x,d,h,flip)=>{const o=P(x,d,h);return `matrix(${CX.toFixed(2)},${CY.toFixed(2)},0,${flip?S:-S},${o[0].toFixed(1)},${o[1].toFixed(1)})`};
+function cube(c,r,p,cls='',extra=''){
+  const x0=c+.06,x1=c+.94,d1=.92;
+  let o=box(x0,x1,.08,d1,r+.03,r+.97,'k'+p+' '+cls,extra);
+  o+=`<g transform="${face(x0,d1,r+.03)}">`;
+  o+=p===1?`<circle class="em" cx=".44" cy=".47" r=".22"/>`:`<polygon class="em" points=".44,.2 .7,.47 .44,.74 .18,.47"/>`;
+  return o+'</g></g>';
+}
+const height=c=>g[c].length;
+
+function newGame(keepStarter){
+  [C,R]=SIZES[size];
+  g=Array.from({length:C},()=>[]);moves=[];over=false;line=null;
+  if(!keepStarter)starter=starter===1?2:1;
+  turn=starter;sel=Math.floor(C/2);busy=false;
+  buildSize();render();
+}
+
+function render(anim){
+  // view box from the plinth and the headroom above the tower
+  const pts=[P(-.5,1.4,-.6),P(C+.5,1.4,-.6),P(C+.5,-.55,-.6),P(-.5,-.55,R+1.7),P(C+.5,-.55,R+1.7),P(-.5,1.4,R)];
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const vx=Math.min(...xs)-8,vy=Math.min(...ys)-8,vw=Math.max(...xs)-vx+8,vh=Math.max(...ys)-vy+8;
+  svg.setAttribute('viewBox',`${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);
+  const hc=(!over&&!busy)?sel:-1;
+  let o=box(-.45,C+.45,-.5,1.35,-.55,0,'wd')+'</g>';
+  for(let c=0;c<C;c++)o+=`<g transform="${face(c,1.35,0,true)}"><text class="lab${c===hc?' hot':''}" x=".5" y=".42">${c+1}</text></g>`;
+  o+=box(-.3,C+.3,-.3,0,0,R+.25,'wd')+'</g>';
+  for(let c=0;c<C;c++)for(let r=0;r<R;r++)
+    o+=`<rect class="slot${c===hc&&r>=height(c)?' hot':''}" transform="${face(c,0,r)}" x=".12" y=".12" width=".76" height=".76" rx=".14"/>`;
+  const inLine=(c,r)=>line&&line.some(q=>q[0]===c&&q[1]===r);
+  const last=moves[moves.length-1];
+  for(let c=0;c<C;c++){
+    for(let r=0;r<height(c);r++){
+      const p=g[c][r];
+      let cls=line?(inLine(c,r)?'win':'dim'):'';
+      if(anim&&last&&last[0]===c&&last[1]===r){
+        const fall=(R+1.2-r)*S,d=Math.round(260+Math.sqrt(R+1.2-r)*110);
+        o+=`<g class="drop" style="--fall:${fall.toFixed(0)}px;--d:${d}ms">`+cube(c,r,p,cls)+'</g>';
+      }else o+=cube(c,r,p,cls);
+    }
+    if(c===hc&&height(c)<R){
+      o+=cube(c,height(c),turn,'ghost');
+      o+=`<g class="hold">`+cube(c,R+.45,turn)+'</g>';
+    }
+  }
+  if(line){
+    const a=line[0],b=line[line.length-1],p1=P(a[0]+.5,.92,a[1]+.5),p2=P(b[0]+.5,.92,b[1]+.5);
+    o+=`<line class="wl" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"/>`;
+  }
+  svg.innerHTML=o;
+  status();
+}
+
+function status(){
+  const nm=k=>names[k-1]||(k===1?'Ember':'Tide');
+  $('pc1').classList.toggle('on',!over&&turn===1);$('pc2').classList.toggle('on',!over&&turn===2);
+  $('w1').textContent=wins[1];$('w2').textContent=wins[2];
+  if(over==='draw')st.textContent='The tower is full — a draw!';
+  else if(over)st.textContent=`${nm(over)} wins with six in a row!`;
+  else st.textContent=`${nm(turn)}'s turn`;
+  $('undo').disabled=!moves.length||busy;
+}
+
+function findLine(c,r){
+  const p=g[c][r],at=(x,y)=>x>=0&&x<C&&y>=0&&y<g[x].length&&g[x][y]===p;
+  for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
+    let a=[c,r],b=[c,r];
+    while(at(a[0]-dc,a[1]-dr))a=[a[0]-dc,a[1]-dr];
+    while(at(b[0]+dc,b[1]+dr))b=[b[0]+dc,b[1]+dr];
+    const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))+1;
+    if(n>=6)return Array.from({length:n},(_,i)=>[a[0]+dc*i,a[1]+dr*i]);
+  }
+  return null;
+}
+
+function drop(c){
+  if(busy||over||c<0||c>=C||height(c)>=R)return;
+  const r=height(c);g[c].push(turn);moves.push([c,r]);sel=c;
+  busy=true;render(true);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d=reduce?0:Math.round(260+Math.sqrt(R+1.2-r)*110);
+  setTimeout(()=>{
+    busy=false;line=findLine(c,r);
+    if(line){over=turn;wins[turn]++;store.set('wins',wins)}
+    else if(moves.length===C*R)over='draw';
+    else turn=turn===1?2:1;
+    render();
+  },d);
+}
+
+function undo(){
+  if(busy||!moves.length)return;
+  const [c]=moves.pop(),p=g[c].pop();
+  if(over&&over!=='draw'){wins[over]=Math.max(0,wins[over]-1);store.set('wins',wins)}
+  over=false;line=null;turn=p;sel=c;render();
+}
+
+function colAt(e){
+  const m=svg.getScreenCTM();if(!m)return sel;
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  return Math.max(0,Math.min(C-1,Math.floor(q.x/CX+.5)));
+}
+
+function buildSize(){
+  $('size').innerHTML=SIZES.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===size}">${s[2]}</button>`).join('');
+}
+
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=colAt(e);if(c!==sel){sel=c;if(!busy)render()}});
+svg.addEventListener('click',e=>{const c=colAt(e);sel=c;drop(c)});
+svg.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();sel=(sel+(e.key==='ArrowLeft'?C-1:1))%C;if(!busy)render()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();drop(sel)}
+  else if(/^[1-9]$/.test(e.key)){drop(+e.key-1)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='u'||e.key==='U')undo();
+  if(e.key==='n'||e.key==='N')newGame();
+});
+$('undo').onclick=undo;
+$('new').onclick=()=>newGame();
+$('reset').onclick=()=>{wins={1:0,2:0};store.set('wins',wins);status()};
+$('size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.i;store.set('size',size);newGame(true)});
+[1,2].forEach(k=>{const i=$('n'+k);i.value=names[k-1];
+  i.addEventListener('input',()=>{names[k-1]=i.value.trim();store.set('names',names);status()})});
+
+newGame(true);
+}
+</script>
+</body>
+</html>
