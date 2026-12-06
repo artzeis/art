@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect Six</title>
+<title>Connect Five</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -116,8 +116,8 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
 </head>
 <body>
 <main class="wrap">
-  <h1>Connect Six<span aria-hidden="true"></span></h1>
-  <p class="sub">Two pilots take turns docking cubes into the orbital rack. Line up six of your colour — across, up or on a diagonal — to win the round.</p>
+  <h1>Connect Five<span aria-hidden="true"></span></h1>
+  <p class="sub">Two pilots take turns docking cubes into the orbital rack. Line up five of your colour — across, up or on a diagonal — to win the round.</p>
 
   <section class="bar" aria-label="Players">
     <div class="pl p1" id="pc1"><svg viewBox="-20 -22 40 44" aria-hidden="true"><g class="k1"><polygon class="t" points="0,-20 17,-10 0,0 -17,-10"/><polygon class="f" points="-17,-10 0,0 0,20 -17,10"/><polygon class="s" points="0,0 17,-10 17,10 0,20"/><circle cx="-8.5" cy="5" r="4" class="em"/></g></svg>
@@ -157,6 +157,7 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
 const SIZES=[[9,8,'9×8'],[11,9,'11×9'],[13,10,'13×10']];
 const MODES=[['pvp','2 players'],['cpu','vs computer']];
 const DEF=['Nova','Comet'];
+const N=5; // cubes in a row needed to win
 // straight-on view: front faces are true squares; depth recedes up and to the right
 const S=46,OA=.34*S,OB=.24*S;
 const P=(x,d,h)=>[x*S-d*OA,d*OB-h*S];
@@ -282,7 +283,7 @@ function findLine(c,r){
     while(at(a[0]-dc,a[1]-dr))a=[a[0]-dc,a[1]-dr];
     while(at(b[0]+dc,b[1]+dr))b=[b[0]+dc,b[1]+dr];
     const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))+1;
-    if(n>=6)return Array.from({length:n},(_,i)=>[a[0]+dc*i,a[1]+dr*i]);
+    if(n>=N)return Array.from({length:n},(_,i)=>[a[0]+dc*i,a[1]+dr*i]);
   }
   return null;
 }
@@ -308,11 +309,11 @@ function bestRun(p){
 /* ---------- computer ---------- */
 const cpuTurn=()=>mode==='cpu'&&turn===2&&!over;
 function evalBoard(me){
-  const op=3-me,W1=[0,1,4,18,70,400],W2=[0,1,5,22,90,600];let s=0;
+  const op=3-me,W1=[0,1,6,30,150],W2=[0,1,7,40,220];let s=0;
   const cell=(x,y)=>(x<0||x>=C||y<0||y>=R)?-1:(g[x][y]||0);
   for(let c=0;c<C;c++)for(let r=0;r<R;r++)for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
     let m=0,o=0,ok=true;
-    for(let i=0;i<6;i++){const v=cell(c+dc*i,r+dr*i);if(v<0){ok=false;break}if(v===me)m++;else if(v===op)o++}
+    for(let i=0;i<N;i++){const v=cell(c+dc*i,r+dr*i);if(v<0){ok=false;break}if(v===me)m++;else if(v===op)o++}
     if(!ok||(m&&o))continue;
     s+=m?W1[m]:-W2[o];
   }
@@ -365,12 +366,12 @@ function newGame(keepStarter){
 function status(hs=[]){
   $('pc1').classList.toggle('on',!over&&turn===1);$('pc2').classList.toggle('on',!over&&turn===2);
   $('w1').textContent=wins[1];$('w2').textContent=wins[2];
-  for(const k of [1,2]){const n=Math.min(6,bestRun(k));
-    $('r'+k).innerHTML=(k===2?`<span>${n}/6</span>`:'')+Array.from({length:6},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')+(k===1?`<span>${n}/6</span>`:'');
-    $('r'+k).title=`Longest line: ${n} of 6`}
+  for(const k of [1,2]){const n=Math.min(N,bestRun(k));
+    $('r'+k).innerHTML=(k===2?`<span>${n}/${N}</span>`:'')+Array.from({length:N},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')+(k===1?`<span>${n}/${N}</span>`:'');
+    $('r'+k).title=`Longest line: ${n} of ${N}`}
   let msg,warn=false;
   if(over==='draw')msg='The rack is full — a draw!';
-  else if(over)msg=`${nm(over)} wins with six in a row!`;
+  else if(over)msg=`${nm(over)} wins with five in a row!`;
   else if(cpuTurn())msg=`${nm(2)} is thinking…`;
   else{
     const mine=hs.find(h=>h.p===turn),theirs=hs.find(h=>h.p!==turn);
