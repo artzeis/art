@@ -83,7 +83,11 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
 .hint polygon{fill-opacity:.18;stroke-width:1.6;stroke-dasharray:4 3;animation:pulse 1s ease-in-out infinite alternate}
 .hint.k1 polygon{fill:var(--b1);stroke:var(--b1)}.hint.k2 polygon{fill:var(--b2);stroke:var(--b2)}
 @keyframes pulse{to{fill-opacity:.45}}
-.hold{animation:bob 1.4s ease-in-out infinite}
+.hold{animation:bob 1.2s ease-in-out infinite}
+.tab{fill:var(--card);stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.tab.k1{fill:var(--b1);stroke:var(--c1)}.tab.k2{fill:var(--b2);stroke:var(--c2)}
+.arw{fill:none;stroke:var(--mute);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.arw.lit{stroke:#fff}
+.tabw.off{opacity:.35}.tabw:not(.off):hover .tab:not(.k1):not(.k2){stroke:var(--mute)}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .drop{animation:fall var(--d) both}
 @keyframes fall{0%{transform:translateY(calc(var(--fall) * -1));animation-timing-function:cubic-bezier(.5,0,1,.7)}
@@ -127,15 +131,16 @@ kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-widt
     <button id="snd" aria-pressed="true">Sound on</button>
     <button id="reset">Reset scores</button>
   </div>
-  <p class="help" id="help"><kbd>←</kbd> <kbd>→</kbd> choose a column · <kbd>Enter</kbd> drop · <kbd>U</kbd> undo · <kbd>N</kbd> new round · on a touch screen, tap a column to aim and tap again to drop</p>
+  <p class="help" id="help"><kbd>←</kbd> <kbd>→</kbd> choose a column · <kbd>Enter</kbd> drop · <kbd>U</kbd> undo · <kbd>N</kbd> new round · or just tap an arrow or anywhere in a column</p>
 </main>
 
 <script>
 {
 const SIZES=[[9,8,'9×8'],[11,9,'11×9'],[13,10,'13×10']];
 const MODES=[['pvp','2 players'],['cpu','vs computer']];
-const S=38,CX=S*Math.cos(Math.PI/6),CY=S/2;
-const P=(x,d,h)=>[(x-d)*CX,(x+d)*CY-h*S];
+// straight-on view: front faces are true squares; depth recedes up and to the right
+const S=46,OA=.34*S,OB=.24*S;
+const P=(x,d,h)=>[x*S-d*OA,d*OB-h*S];
 const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const $=id=>document.getElementById(id);
 const svg=$('board'),st=$('st');
@@ -143,9 +148,9 @@ const store={get(k,d){try{const v=localStorage.getItem('c6-'+k);return v==null?d
   set(k,v){try{localStorage.setItem('c6-'+k,JSON.stringify(v))}catch(e){}}};
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let size=store.get('size',1),mode=store.get('mode','pvp'),hints=store.get('hints',true),sound=store.get('sound',true);
+let size=store.get('size',innerWidth<600?0:1),mode=store.get('mode','pvp'),hints=store.get('hints',true),sound=store.get('sound',true);
 let wins=store.get('wins',{1:0,2:0}),names=store.get('names',['Ember','Tide']);
-let C,R,g,moves,turn,starter=2,over,line,sel,busy=false,cpuTimer=0,lastPointer='mouse';
+let C,R,g,moves,turn,starter=2,over,line,sel,busy=false,cpuTimer=0;
 
 /* ---------- drawing ---------- */
 function box(x0,x1,d0,d1,h0,h1,cls,shine){
@@ -158,7 +163,7 @@ function box(x0,x1,d0,d1,h0,h1,cls,shine){
   return o;
 }
 // matrix mapping a unit square onto the vertical plane at depth d (x right, y up unless flip)
-const face=(x,d,h,flip)=>{const o=P(x,d,h);return `matrix(${CX.toFixed(2)},${CY.toFixed(2)},0,${flip?S:-S},${o[0].toFixed(1)},${o[1].toFixed(1)})`};
+const face=(x,d,h,flip)=>{const o=P(x,d,h);return `matrix(${S},0,0,${flip?S:-S},${o[0].toFixed(1)},${o[1].toFixed(1)})`};
 function cube(c,r,p,cls=''){
   const x0=c+.06,d1=.92;
   let o=box(x0,c+.94,.08,d1,r+.03,r+.97,'k'+p+' '+cls,true);
@@ -168,7 +173,7 @@ function cube(c,r,p,cls=''){
 const hintCube=(c,r,p)=>box(c+.06,c+.94,.08,.92,r+.03,r+.97,'hint k'+p)+'</g>';
 const height=c=>g[c].length;
 
-const PX0=-1,PX1=()=>C+1,PD0=-1.6,PD1=2.2,PH=-.55;
+const PX0=-.8,PX1=()=>C+.8,PD0=-1,PD1=2,PH=-.55;
 function scene(){
   // a tiled diorama base the tower stands on
   let o=box(PX0,PX1(),PD0,PD1,PH-.45,PH,'plat')+'</g>';
@@ -176,15 +181,15 @@ function scene(){
   for(let x=PX0+1;x<PX1();x++)o+=ln(P(x,PD0,PH),P(x,PD1,PH));
   for(let d=Math.ceil(PD0);d<PD1;d++)o+=ln(P(PX0,d,PH),P(PX1(),d,PH));
   // shadow cast back-right by a light from the front-left
-  o+=`<polygon class="shd" points="${pt([P(-.5,-.55,PH),P(C+.5,-.55,PH),P(C+.5+.8,-1.5,PH),P(-.5+.8,-1.5,PH)])}"/>`;
-  o+=`<polygon class="shd" points="${pt([P(C+.5,1.4,PH),P(C+.5,-.55,PH),P(C+.9,-.55,PH),P(C+.9,1.2,PH)])}"/>`;
+  o+=`<polygon class="shd" points="${pt([P(-.5,-.55,PH),P(C+.5,-.55,PH),P(C+.5+.5,-.95,PH),P(-.5+.5,-.95,PH)])}"/>`;
+  o+=`<polygon class="shd" points="${pt([P(C+.5,1.4,PH),P(C+.5,-.55,PH),P(C+.75,-.55,PH),P(C+.75,1.2,PH)])}"/>`;
   return o;
 }
 
 function render(anim){
-  const pts=[P(PX0,PD1,PH-.45),P(PX1(),PD1,PH-.45),P(PX1(),PD0,PH),P(PX0,PD0,R+2),P(PX1(),PD0,R+2)];
+  const pts=[P(PX0,PD1,PH-.45),P(PX1(),PD1,PH-.45),P(PX1(),PD0,PH),P(PX1(),PD0,R+.5),P(PX0,1,R+2.15),P(C,.5,R+2.15)];
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const vx=Math.min(...xs)-24,vy=Math.min(...ys)-10,vw=Math.max(...xs)-vx+24,vh=Math.max(...ys)-vy+24;
+  const vx=Math.min(...xs)-14,vy=Math.min(...ys)-8,vw=Math.max(...xs)-vx+14,vh=Math.max(...ys)-vy+18;
   svg.setAttribute('viewBox',`${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);
   const hc=(!over&&!busy&&!cpuTurn())?sel:-1;
   let o=scene();
@@ -212,9 +217,14 @@ function render(anim){
       if(c===hc)o+=cube(c,height(c),turn,'ghost');
       const h=hs.find(q=>q.c===c);if(h)o+=hintCube(c,height(c),h.p);
     }
-    if(c===hc&&height(c)<R)o+=`<g class="hold">`+cube(c,R+.75,turn)+'</g>';
   }
   o+=box(C+.1,C+.44,-.3,1.05,0,R+.25,'wd')+'</g>';
+  // big drop buttons above every column
+  for(let c=0;c<C;c++){
+    const full=height(c)>=R,on=c===hc&&!full,dis=over||busy||cpuTurn()||full;
+    o+=`<g class="tabw${dis?' off':''}"><g class="${on?'hold':''}"><g transform="${face(c,.5,R+.7)}"><rect class="tab${on?' k'+turn:''}" x=".05" y="0" width=".9" height="1.4" rx=".2"/>`+
+       `<path class="arw${on?' lit':''}" d="M.28 .78L.5 .5L.72 .78M.5 .5V1.1"/></g></g></g>`;
+  }
   if(line){
     const a=line[0],b=line[line.length-1],p1=P(a[0]+.5,.92,a[1]+.5),p2=P(b[0]+.5,.92,b[1]+.5);
     o+=`<line class="wl" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"/>`;
@@ -376,7 +386,7 @@ function celebrate(){
 function colAt(e){
   const m=svg.getScreenCTM();if(!m)return sel;
   const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
-  return Math.max(0,Math.min(C-1,Math.floor(q.x/CX+.5)));
+  return Math.max(0,Math.min(C-1,Math.floor((q.x+.5*OA)/S)));
 }
 
 function buildSegs(){
@@ -386,13 +396,10 @@ function buildSegs(){
   $('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Sound on':'Sound off';
 }
 
-svg.addEventListener('pointerdown',e=>{lastPointer=e.pointerType});
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=colAt(e);if(c!==sel){sel=c;if(!busy)render()}});
 svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!busy)render()});
 svg.addEventListener('click',e=>{
   const c=colAt(e);
-  // on touch, the first tap aims and a second tap on the same column drops
-  if(lastPointer!=='mouse'&&c!==sel){sel=c;if(!busy)render();return}
   sel=c;drop(c);
 });
 svg.addEventListener('keydown',e=>{
