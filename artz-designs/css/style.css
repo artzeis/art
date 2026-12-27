@@ -701,6 +701,7 @@ canvas.garden3d {
   content: ""; position: absolute; z-index: -1; inset: -18% -22%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 62%, transparent) 55%, transparent);
 }
+.has-3d .hero-text .eyebrow { text-shadow: 0 0 14px var(--bg), 0 0 6px var(--bg), 0 0 2px var(--bg); }
 .has-3d .home .section-head { min-height: 72svh; padding-top: 9svh; }
 .has-3d .home .section-head h2 { text-shadow: 0 2px 28px var(--bg), 0 0 8px color-mix(in srgb, var(--bg) 80%, transparent); }
 
@@ -749,7 +750,7 @@ canvas.garden3d {
 .has-3d .glass .about-panel::before { display: none; }
 
 @media (max-aspect-ratio: 1/1) {   /* phones and tall windows: scene above, words below */
-  .has-3d .home .hero { grid-template-columns: minmax(0, 1fr); align-content: start; padding-block: max(calc(52svh - 76px), 220px) 6svh; }
+  .has-3d .home .hero { grid-template-columns: minmax(0, 1fr); align-content: start; padding-block: max(calc(55svh - 76px), 220px) 6svh; }
   .has-3d .hero-text::before { inset: -10% -14%; }
   .has-3d .stop { align-items: flex-end; justify-content: center; padding-block: 0 6svh; }
   .has-3d .home .split, .has-3d .home #about { align-content: end; justify-content: stretch; padding-block: 0 6svh; }

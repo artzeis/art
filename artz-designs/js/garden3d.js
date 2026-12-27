@@ -1082,7 +1082,7 @@ function start() {
   // Each [data-cam] block on the home page has a camera stop; scrolling moves between them.
   // sun: where the sun rosette sits on screen at that stop (y < 0 is above the frame); "set" means below the hills
   const FIXED = {
-    hero: { tod: 0.04, sun: { d: [0.8, 0.25], p: [0.5, 0.18] }, d: null, p: { pos: [0, 4.2, 26], aim: [0, 2.6, -6], focal: [0.5, 0.33] } },
+    hero: { tod: 0.04, sun: { d: [0.8, 0.25], p: [0.5, 0.18] }, d: null, p: { pos: [0, 4.2, 26], aim: [0, 2.6, -6], focal: [0.5, 0.3] } },
     overview: { tod: 0.12, sun: { d: [0.8, -0.45], p: [0.5, -0.45] }, d: { pos: [0, 8.6, 13.5], aim: [0, 1.6, -6.5], focal: [0.5, 0.6] }, p: { pos: [0, 12, 19.5], aim: [0, 1.4, -5.5], focal: [0.5, 0.62] } },
     about: { tod: 0.62, sun: { d: [0.3, 0.3], p: [0.56, 0.2] }, d: { pos: [-7.2, 1.35, 4.2], aim: [1.8, 3.1, -12], focal: [0.34, 0.5] }, p: { pos: [-6, 1.5, 7], aim: [1, 3.4, -12], focal: [0.5, 0.36] } },
     contact: { tod: 0.96, sun: "set", d: { pos: [0.5, 21, 16.5], aim: [0, 0.4, -2.5], focal: [0.68, 0.5] }, p: { pos: [0, 28, 21], aim: [0, 0, -1.5], focal: [0.5, 0.35] } },
