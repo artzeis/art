@@ -8,7 +8,8 @@ description: Design and polish front-end pages so they look distinctive and fini
 Make pages that look deliberately designed, with a clear point of view, and that work on every screen size.
 
 ## 1. Understand before styling
-- Read the page's HTML, CSS and JS first. For the ArtZ site, the HTML is generated: edit the generator, not the output, and keep `js/projects.js` as the data source.
+- Read the page's HTML, CSS and JS first. For the ArtZ site, the pages are plain HTML with the header and footer repeated in each file: change shared parts in every page, and keep `js/projects.js` as the data source.
+- The ArtZ site has a 3D layer (`js/garden3d.js`) that switches on with `<html class="has-3d">`. Check changes both with WebGL and without it (the regular layout must still work), and with reduced motion.
 - Name the goal in one line: who looks at this page, and what they should feel or do.
 - If the request is vague ("make it nicer"), pick the weakest part of the page and fix that first.
 

@@ -287,6 +287,35 @@
     touchX = null;
   });
 
+  // ---- Project photos tilt toward the pointer (mouse and trackpad only) ----
+  var canTilt = window.matchMedia &&
+    matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (canTilt) {
+    document.querySelectorAll(".project-media").forEach(function (m) {
+      var frame = 0, last = null;
+      m.addEventListener("pointermove", function (e) {
+        last = e;
+        m.classList.add("tilting");
+        if (frame) return;
+        frame = requestAnimationFrame(function () {
+          frame = 0;
+          var r = m.getBoundingClientRect();
+          var x = (last.clientX - r.left) / r.width, y = (last.clientY - r.top) / r.height;
+          m.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
+          m.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
+          m.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+          m.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        });
+      });
+      m.addEventListener("pointerleave", function () {
+        m.classList.remove("tilting");
+        m.style.setProperty("--rx", "0deg");
+        m.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
   // ---- Reveal on scroll ----
   var reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {

@@ -10,6 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // 3D garden: switch on the 3D layout before the page paints; fall back to the regular layout if the scene isn't up in 9 s
+    if ("WebGLRenderingContext" in window) {
+      document.documentElement.classList.add("has-3d");
+      setTimeout(function () { var c = document.documentElement.classList; if (!c.contains("scene-ready")) c.remove("has-3d"); }, 9000);
+    }
+  </script>
 </head>
 <body class="landscape">
   <header class="site-header">
@@ -50,9 +57,10 @@
       <div class="eyebrow">Portfolio &middot; II</div>
       <h1>Landscape Design</h1>
       <p>Outdoor spaces shaped around how people move, gather and rest — gardens, hardscape, planting and the details that tie a site together.</p>
+      <a class="scroll-cue" href="#gallery">Step inside <span aria-hidden="true">&darr;</span></a>
     </section>
 
-    <section class="gallery" data-category="landscape" aria-label="Landscape Design gallery"></section>
+    <section class="gallery" id="gallery" data-category="landscape" aria-label="Landscape Design gallery"></section>
 
     <svg class="ornament center" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
         <path d="M4 16 H70 C80 16 84 8 92 8 C98 8 100 13 96 15"/>
@@ -100,5 +108,7 @@
 
   <script src="js/projects.js"></script>
   <script src="js/main.js"></script>
+  <script type="module" src="js/garden3d.js" onerror="document.documentElement.classList.remove('has-3d')"></script>
+  <script nomodule>document.documentElement.classList.remove("has-3d");</script>
 </body>
 </html>

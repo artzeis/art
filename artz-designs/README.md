@@ -2,15 +2,16 @@
 
 Live at **https://artzeis.github.io/art/** (redeploys automatically on every push to `master`).
 
-A static portfolio site (no build step) with a home page and three gallery pages:
+A static portfolio site (no build step) with a home page and four gallery pages:
 
 | Page | File | Image folder | Data key |
 |---|---|---|---|
 | Stages & Installations | `stages-installations.html` | `images/installations/` | `installations` |
 | Landscape Design | `landscape-design.html` | `images/landscape/` | `landscape` |
 | Interior Design | `interior-design.html` | `images/interiors/` | `interiors` |
+| Indoors Outdoors | `indoors-outdoors.html` | `images/indoors-outdoors/` | `indoorsoutdoors` |
 
-A fourth category is planned; the home page shows a "Coming Soon" card for it.
+The pages are plain HTML: the header and footer are repeated in each file, so change them in every page.
 
 ## Adding images
 1. Put the image in the right folder under `images/`.
@@ -18,10 +19,28 @@ A fourth category is planned; the home page shows a "Coming Soon" card for it.
    ```js
    { src: "images/stages/main-stage.jpg", title: "Main Stage", caption: "Short description", year: "2025" },
    ```
-3. Optionally set `cover` for a category to choose its image on the home page.
+3. Optionally set `cover` for a category to choose its image on the home page. The same image shows inside
+   that page's arch in the 3D garden.
 
 Until a category has images it shows "Image coming soon" placeholders. Clicking an image opens a full-screen
 viewer (arrow keys / swipe to move between images, Esc to close).
+
+## The 3D garden
+
+The home page is a walk through a 3D garden (`js/garden3d.js`, built on three.js r170 from the jsDelivr CDN):
+a stone plaza with one arch per portfolio page, each showing that page's cover photo. Scrolling moves the camera
+from the hero to the overview, to each arch in turn, then to About and Contact, while the light goes from morning
+to dusk. Clicking an arch or its card flies through it to the page. On each portfolio page the first screen
+frames that page's arch, and scrolling carries you through it into the projects. Project photos tilt toward the
+mouse.
+
+- Camera stops come from the `data-cam` attributes in `index.html` (`hero`, `overview`, `arch-0`…`arch-3`,
+  `about`, `contact`). Their poses, time of day and sun position are in `FIXED` and `buildKeys()` in `garden3d.js`.
+- It is an enhancement only. The page gets `class="has-3d"` before it paints, and the 3D layout rules in
+  `css/style.css` hang off that class. If WebGL is missing, the CDN can't be reached or the script fails, the
+  class is removed and the regular 2D site shows.
+- People who ask their device for reduced motion get still camera stops, no fly-throughs and no ambient motion.
+- Phones and slower machines get a lighter scene: no shadows, fewer plants.
 
 ## Contact details
 Edit the placeholder email, Instagram and location in the Contact section of `index.html`.

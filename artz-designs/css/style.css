@@ -666,3 +666,140 @@ body.proposal { --c: var(--stages); }
   body::before, body::after, .site-header, .site-footer, .print-btn, .p-next, #secModel, #secRender .compare input { display: none !important; }
   .p-section { break-inside: avoid; }
 }
+
+/* ==========================================================
+   3D GARDEN  (js/garden3d.js)
+   <html class="has-3d"> is set before the page paints when the
+   browser has WebGL. If the 3D script can't run, the class is
+   removed and everything above applies as the regular layout.
+   ========================================================== */
+:root { --glass: color-mix(in srgb, var(--paper) 86%, transparent); }
+canvas.garden3d {
+  position: fixed; top: 0; left: 0; z-index: 0;
+  width: 100%; height: 100vh; height: 100lvh;
+  display: block; pointer-events: auto;
+}
+.has-3d main, .has-3d .site-footer { position: relative; z-index: 1; }
+.leaving main, .leaving .site-header, .leaving .site-footer { opacity: 0; transition: opacity .45s ease; }
+
+/* Regular layout: these wrappers step aside, and cards stay name + image */
+.stop, .glass { display: contents; }
+.cat-card .num, .cat-card .go { display: none; }
+.hero-text { min-width: 0; }
+
+/* Home: the content floats over the garden; empty space lets clicks reach the arches */
+.has-3d .home { pointer-events: none; }
+.has-3d .home :is(a, button, .hero-text, .section-head h2, .glass, .cat-card) { pointer-events: auto; }
+.has-3d .home > .ornament, .has-3d .hero .sun { display: none; }
+
+.has-3d .home .hero {
+  min-height: calc(100svh - 76px); grid-template-columns: minmax(0, min(590px, 46vw));
+  align-content: center; padding-block: 40px 64px;
+}
+.has-3d .hero-text { position: relative; isolation: isolate; }
+.has-3d .hero-text::before {   /* soft halo of parchment so the words stay crisp over the scene */
+  content: ""; position: absolute; z-index: -1; inset: -18% -22%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 62%, transparent) 55%, transparent);
+}
+.has-3d .home .section-head { min-height: 72svh; padding-top: 9svh; }
+.has-3d .home .section-head h2 { text-shadow: 0 2px 28px var(--bg), 0 0 8px color-mix(in srgb, var(--bg) 80%, transparent); }
+
+.has-3d .categories { display: block; padding-bottom: 0; }
+.has-3d .stop { display: flex; align-items: center; min-height: 100svh; padding-block: 12svh; }
+.has-3d .cat-card {
+  aspect-ratio: auto; min-height: 0; width: min(440px, 100%);
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 18px;
+  text-align: left; padding: 26px 24px 26px 30px; border-radius: 26px;
+  color: var(--ink); background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: 0 30px 70px -30px rgba(23, 41, 31, .55);
+}
+.has-3d .cat-card:hover { transform: translateY(-4px); }
+.has-3d .cat-card .cover, .has-3d .cat-card::after { display: none; }
+.has-3d .cat-card::before {
+  inset: 7px; border-radius: 20px; box-shadow: none;
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+}
+.has-3d .cat-card .num {
+  display: block; margin-bottom: 6px;
+  font-family: var(--caps); font-size: .78rem; letter-spacing: .3em; color: var(--gold);
+}
+.has-3d .cat-card h2 { color: var(--c); font-size: clamp(1.7rem, 2.4vw, 2.2rem); }
+.has-3d .cat-card .go { display: grid; flex: none; margin: 0; border-color: var(--gold); color: var(--ink); }
+.has-3d .cat-card:hover .go { background: var(--gold); border-color: var(--gold); color: var(--forest); }
+.has-3d .cat-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+.has-3d .home .split {
+  min-height: 100svh; grid-template-columns: minmax(0, 560px);
+  align-content: center; padding-block: 12svh;
+}
+.has-3d .home #about { justify-content: end; }
+.has-3d .glass {
+  display: block; position: relative; padding: clamp(26px, 3.4vw, 44px); border-radius: 28px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: 0 30px 70px -30px rgba(23, 41, 31, .55);
+}
+.has-3d .glass::before {
+  content: ""; position: absolute; inset: 8px; border-radius: 22px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+}
+.has-3d .glass .body { margin-top: 18px; }
+.has-3d .glass .about-panel { background: none; border: 0; padding: 0; border-radius: 0; }
+.has-3d .glass .about-panel::before { display: none; }
+
+@media (max-aspect-ratio: 1/1) {   /* phones and tall windows: scene above, words below */
+  .has-3d .home .hero { grid-template-columns: minmax(0, 1fr); align-content: start; padding-block: max(calc(52svh - 76px), 220px) 6svh; }
+  .has-3d .hero-text::before { inset: -10% -14%; }
+  .has-3d .stop { align-items: flex-end; justify-content: center; padding-block: 0 6svh; }
+  .has-3d .home .split, .has-3d .home #about { align-content: end; justify-content: stretch; padding-block: 0 6svh; }
+}
+
+/* Portfolio pages: the page's arch fills the first screen */
+.scroll-cue { display: none; }
+.has-3d .page-hero {
+  min-height: calc(100svh - 76px); display: flex; flex-direction: column; align-items: center;
+  padding-block: clamp(20px, 5svh, 56px) 3svh;
+  position: relative; isolation: isolate; pointer-events: none; overflow-x: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* an empty stretch below the first screen: scrolling through it carries the camera through the arch */
+  .has-3d .page-hero { min-height: calc(175svh - 76px); padding-bottom: 78svh; }
+}
+.has-3d .page-hero > * { pointer-events: auto; }
+.has-3d .page-hero::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: min(980px, 130%); height: min(56svh, 600px);
+  transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 50%, transparent) 60%, transparent);
+}
+.has-3d .scroll-cue {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: auto; min-height: 44px;
+  padding: 10px 22px; border-radius: 999px; text-decoration: none; font-weight: 500; color: var(--ink);
+  background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent), 0 18px 40px -18px rgba(23, 41, 31, .5);
+}
+.has-3d .scroll-cue span { display: inline-block; animation: cue 2.2s ease-in-out infinite; }
+@keyframes cue { 50% { transform: translateY(4px); } }
+
+/* Project photos tilt toward the pointer, with a soft sheen */
+.project-media {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .8s cubic-bezier(.2, .7, .2, 1), box-shadow .8s ease;
+}
+.project-media.tilting { transition: transform .15s ease-out, box-shadow .8s ease; }
+.project-media::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 246, 220, .3), transparent 50%);
+  opacity: 0; transition: opacity .5s ease;
+}
+.project-media.tilting::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {   /* projects rise into place as you scroll */
+  .has-3d .project.reveal {
+    transform: perspective(1600px) rotateX(9deg) translateY(56px); transform-origin: 50% 100%;
+    transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1);
+  }
+  .has-3d .project.reveal.in { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-3d .scroll-cue span { animation: none; }
+}

@@ -10,6 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // 3D garden: switch on the 3D layout before the page paints; fall back to the regular layout if the scene isn't up in 9 s
+    if ("WebGLRenderingContext" in window) {
+      document.documentElement.classList.add("has-3d");
+      setTimeout(function () { var c = document.documentElement.classList; if (!c.contains("scene-ready")) c.remove("has-3d"); }, 9000);
+    }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -34,9 +41,9 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div>
+  <main class="wrap home">
+    <section class="hero" data-cam="hero">
+      <div class="hero-text">
         <div class="eyebrow">Design &amp; Fabrication</div>
         <h1>Uniquely <em>customized</em> spaces, from concept to implementation.</h1>
         <p>ArtZ Designs offers consulting and design services backed by engineering stamps, with certified
@@ -58,7 +65,7 @@
     </section>
 
     <section id="work">
-      <div class="section-head">
+      <div class="section-head" data-cam="overview">
         <svg class="ornament center" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
         <path d="M4 16 H70 C80 16 84 8 92 8 C98 8 100 13 96 15"/>
         <path d="M236 16 H170 C160 16 156 24 148 24 C142 24 140 19 144 17"/>
@@ -73,22 +80,34 @@
         <h2>Portfolio</h2>
       </div>
       <div class="categories">
-      <a class="cat-card installations reveal" href="stages-installations.html" data-category="installations">
-        <div class="cover"></div>
-        <h2>Stages &amp; Installations</h2>
-      </a>
-      <a class="cat-card landscape reveal" href="landscape-design.html" data-category="landscape">
-        <div class="cover"></div>
-        <h2>Landscape Design</h2>
-      </a>
-      <a class="cat-card interiors reveal" href="interior-design.html" data-category="interiors">
-        <div class="cover"></div>
-        <h2>Interior Design</h2>
-      </a>
-      <a class="cat-card indoorsoutdoors reveal" href="indoors-outdoors.html" data-category="indoorsoutdoors">
-        <div class="cover"></div>
-        <h2>Indoors Outdoors</h2>
-      </a>
+      <div class="stop" data-cam="arch-0">
+        <a class="cat-card installations reveal" href="stages-installations.html" data-category="installations">
+          <div class="cover"></div>
+          <div class="card-text"><span class="num">I</span><h2>Stages &amp; Installations</h2></div>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div class="stop" data-cam="arch-1">
+        <a class="cat-card landscape reveal" href="landscape-design.html" data-category="landscape">
+          <div class="cover"></div>
+          <div class="card-text"><span class="num">II</span><h2>Landscape Design</h2></div>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div class="stop" data-cam="arch-2">
+        <a class="cat-card interiors reveal" href="interior-design.html" data-category="interiors">
+          <div class="cover"></div>
+          <div class="card-text"><span class="num">III</span><h2>Interior Design</h2></div>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <div class="stop" data-cam="arch-3">
+        <a class="cat-card indoorsoutdoors reveal" href="indoors-outdoors.html" data-category="indoorsoutdoors">
+          <div class="cover"></div>
+          <div class="card-text"><span class="num">IV</span><h2>Indoors Outdoors</h2></div>
+          <span class="go" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
       </div>
     </section>
 
@@ -103,7 +122,8 @@
         <circle cx="120" cy="16" r="8" />
         <path d="M120 3 V6 M120 26 V29 M107 16 H110 M130 16 H133 M111 7 L113 9 M127 23 L129 25 M129 7 L127 9 M111 25 L113 23"/>
       </svg>
-    <section class="split" id="about">
+    <section class="split" id="about" data-cam="about">
+      <div class="glass">
       <div>
         <div class="eyebrow">About</div>
         <h2>Inspired by nature, made for the space.</h2>
@@ -114,6 +134,7 @@
         <p>From the first concept through engineering, fabrication and installation, the goal is the same:
         work that feels like it grew there.</p>
       </div>
+      </div>
     </section>
 
     <svg class="ornament center" viewBox="0 0 240 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
@@ -127,7 +148,8 @@
         <circle cx="120" cy="16" r="8" />
         <path d="M120 3 V6 M120 26 V29 M107 16 H110 M130 16 H133 M111 7 L113 9 M127 23 L129 25 M129 7 L127 9 M111 25 L113 23"/>
       </svg>
-    <section class="split" id="contact">
+    <section class="split" id="contact" data-cam="contact">
+      <div class="glass">
       <div>
         <div class="eyebrow">Contact</div>
         <h2>Have a project in mind?</h2>
@@ -141,6 +163,7 @@
           <li><span>Instagram</span><a href="https://instagram.com/" target="_blank" rel="noopener">@artzdesigns</a></li>
           <li><span>Based in</span><a href="#contact">Your city, State</a></li>
         </ul>
+      </div>
       </div>
     </section>
   </main>
@@ -173,5 +196,7 @@
 
   <script src="js/projects.js"></script>
   <script src="js/main.js"></script>
+  <script type="module" src="js/garden3d.js" onerror="document.documentElement.classList.remove('has-3d')"></script>
+  <script nomodule>document.documentElement.classList.remove("has-3d");</script>
 </body>
 </html>
